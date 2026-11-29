@@ -12,6 +12,8 @@ const methods=new Map([
  ['/rest/v1/rpc/optika_pending_file_cleanup',['POST']],
  ['/rest/v1/optika_orders',['GET','PATCH']],
  ['/rest/v1/rpc/optika_delete_order',['POST']],
+ ['/rest/v1/rpc/optika_list_pickup_reservations',['POST']],
+ ['/rest/v1/rpc/optika_transition_pickup_reservation',['POST']],
  ['/storage/v1/object/optika-products',['DELETE']]
 ]);
 export async function backendProxy(req,res,fetcher=fetch){

@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {renderPage, sitemap} from '../server/pages.mjs';
 import {fixtureProducts, fixtureEditorial, fixtureRows} from '../tests/fixtures/test-catalog.mjs';
+import {createPickupReservationFixtures, fixtureAdmin} from './test-pickup-reservations.mjs';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const distRoot = resolve(projectRoot, 'dist');
@@ -53,10 +54,10 @@ function validContact(payload) {
   return uuid.test(payload.request_id) && typeof payload.customer_name === 'string' && payload.customer_name.trim().length>=2 && payload.customer_name.length<=80
     && typeof payload.customer_phone === 'string' && /^\+7\d{10}$/.test(payload.customer_phone) && payload.accepted===true;
 }
-function configScript(contentPreview=true) {
+function configScript(contentPreview=true,staffPreview=false) {
   return `window.OPTIKA_TEST=Object.freeze({enabled:true,fixture:true,contentPreview:${contentPreview}});
 window.OPTIKA_ANALYTICS=Object.freeze({mode:'dry-run'});
-window.OPTIKA_CONFIG=Object.freeze({commerce:{catalog:null,frames:null,sunglasses:null,brands:null,hoya:null,cart:null,checkout:null},bookingUrl:null});
+window.OPTIKA_CONFIG=Object.freeze({commerce:{catalog:null,frames:null,sunglasses:null,brands:null,hoya:null,cart:null,checkout:null},bookingUrl:null,pickupReservations:${staffPreview}});
 // Keep contact clicks observable without opening a real call, mailbox or remote page.
 document.addEventListener('click',event=>{const link=event.target.closest?.('a[href]');if(!link)return;try{const target=new URL(link.href,location.href);if(target.origin!==location.origin||!['http:','https:'].includes(target.protocol)){event.preventDefault();}}catch{event.preventDefault();}},true);
 `;
@@ -72,11 +73,13 @@ function decorateHTML(html,additionalNotice="") {
 }
 
 /** Pure fixture server factory: importing this module does not listen or start workers. */
-export function createTestPreview({products=fixtureProducts,editorial=fixtureEditorial,notice="",contentPreview=true}={}) {
+export function createTestPreview({products=fixtureProducts,editorial=fixtureEditorial,notice="",contentPreview=true,staffPreview=false,reservationClock=Date.now}={}) {
   const accepted={booking:new Map(), order:new Map()};
+  const pickup=staffPreview ? createPickupReservationFixtures(products,reservationClock) : null;
   let state;
   function reset() {
     accepted.booking.clear(); accepted.order.clear();
+    pickup?.reset();
     state={fixture:true,orderReady:true,modes:{booking:'success',order:'success',catalog:'success'},counts:{booking:{attempts:0,accepted:0,replayed:0,rejected:0,failed:0,dropped:0},order:{attempts:0,accepted:0,replayed:0,rejected:0,failed:0,dropped:0}},directions:Object.fromEntries(directions.map(key=>[key,0])),orderItems:[],requestLog:[]};
   }
   reset();
@@ -146,6 +149,28 @@ export function createTestPreview({products=fixtureProducts,editorial=fixtureEdi
       }
       if (path==='/api/service-bookings') return await submit('booking',req,res);
       if (path==='/api/orders') return await submit('order',req,res);
+      if (pickup && path==='/api/pickup-reservations') return await pickup.handler(req,res);
+      if (pickup && path==='/api/admin/status' && req.method==='GET') {
+        return reply(res,200,{ready:true,services:{catalog:true,auth:true},fixture:true});
+      }
+      if (pickup && path==='/api/backend/auth/v1/token' && req.method==='POST') {
+        const session=pickup.signIn(await readJSON(req));
+        return session ? reply(res,200,session) : reply(res,401,{message:'Используйте учётные данные тестовой версии.'});
+      }
+      if (pickup && req.method==='POST' && [
+        '/api/backend/auth/v1/logout',
+        '/api/backend/rest/v1/rpc/optika_is_admin',
+        '/api/backend/rest/v1/rpc/optika_list_pickup_reservations',
+        '/api/backend/rest/v1/rpc/optika_transition_pickup_reservation'
+      ].includes(path)) {
+        if (!pickup.authorized(req)) return reply(res,401,{message:'Нужен вход в тестовую админку.'});
+        if (path.endsWith('optika_list_pickup_reservations')) return reply(res,200,pickup.list());
+        if (path.endsWith('optika_transition_pickup_reservation')) {
+          const {status,body}=pickup.transition(await readJSON(req));
+          return reply(res,status,body);
+        }
+        return reply(res,200,true);
+      }
       if (['/api/orders/status','/api/bookings/status','/api/service-bookings/status'].includes(path)) return req.method==='GET'?reply(res,200,{ready:path==='/api/orders/status'?state.orderReady:true,fixture:true}):reply(res,405,{error:'Метод недоступен.'});
       if (path==='/api/backend/rest/v1/optika_products' && req.method==='GET') {
         if (state.modes.catalog==='unavailable') return reply(res,503,{error:'Тест: каталог временно недоступен.'});
@@ -155,13 +180,17 @@ export function createTestPreview({products=fixtureProducts,editorial=fixtureEdi
       if (path==='/api/backend/rest/v1/optika_content' && req.method==='GET') return reply(res,200,[{id:'homepage',data:editorial,updated_at:'2026-11-06T00:00:00Z'}]);
       if (path.startsWith('/api/') || path.startsWith('/__test/') && !['/__test/config.js','/__test/panel.js'].includes(path)) return reply(res,404,{error:'Этот API отсутствует в локальной тестовой версии.'});
       if (!['GET','HEAD'].includes(req.method)) return reply(res,405,{error:'Метод недоступен.'});
-      if (path==='/__test/config.js' || path==='/assets/config.js') return reply(res,200,configScript(contentPreview),'text/javascript; charset=utf-8');
+      if (path==='/__test/config.js' || path==='/assets/config.js') return reply(res,200,configScript(contentPreview,staffPreview),'text/javascript; charset=utf-8');
       if (path==='/__test/panel.js') return reply(res,200,await readFile(resolve(projectRoot,'scripts/test-preview-panel.js'),'utf8'),'text/javascript; charset=utf-8');
       if (path==='/assets/data/supabase-config.js') return reply(res,200,`export const supabaseConfig=Object.freeze(${JSON.stringify({url:`http://${req.headers.host}`,apiBase:'/api/backend',publishableKey:'fixture-only-not-a-key',catalogEnabled:true,bookingsEnabled:true})});\n`,'text/javascript; charset=utf-8');
       if (path==='/__fixtures/frame.svg') return reply(res,200,svg,'image/svg+xml');
       if (path==='/robots.txt') return reply(res,200,'User-agent: *\nDisallow: /\n','text/plain; charset=utf-8');
       if (path==='/sitemap.xml') return reply(res,200,sitemap(products),'application/xml; charset=utf-8');
       if (path==='/product' && url.searchParams.has('slug')) { res.setHeader('Location','/product/'+encodeURIComponent(url.searchParams.get('slug'))); return reply(res,308,'','text/plain; charset=utf-8'); }
+      if (pickup && ['/admin','/admin/'].includes(path)) {
+        const html=await readFile(resolve(distRoot,'admin/index.html'),'utf8');
+        return reply(res,200,decorateHTML(html,`Учётная запись для теста — ${fixtureAdmin.email}, пароль ${fixtureAdmin.password}.`),'text/html; charset=utf-8');
+      }
       if (path.startsWith('/assets/')) {
         let requested;
         try { requested=await realpath(resolve(distRoot,'.'+decodeURIComponent(path))); }
@@ -183,6 +212,6 @@ export function createTestPreview({products=fixtureProducts,editorial=fixtureEdi
 if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const port=Number(process.env.OPTIKA_TEST_PORT || 4174);
   if (!Number.isInteger(port) || port<1024 || port>65535) throw new Error('OPTIKA_TEST_PORT must be between 1024 and 65535.');
-  const {server}=createTestPreview();
+  const {server}=createTestPreview({staffPreview:true});
   server.listen(port,'127.0.0.1',()=>process.stdout.write(`Local fixture preview: http://127.0.0.1:${port}\nNo live catalog, mail or analytics.\n`));
 }

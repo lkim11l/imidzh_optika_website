@@ -9,7 +9,8 @@ import {installCookieNotice,cookiesPageHTML} from './ui/cookie-notice.js';
 import {cartPageHTML,mountCart} from './ui/cart.js';
 import {checkoutPageHTML,mountCheckout} from './ui/checkout.js';
 import {catalogPageHTML} from './ui/catalog-page.js';
-import {productDetailHTML} from './ui/product-detail.js';
+import {productDetailHTML} from './ui/product-detail.js?v=pickup1';
+import {mountPickupReservation} from './ui/pickup-reservation.js';
 import {pageMetadata,productPath,pageSchemas,siteURL} from './data/seo.js';
 import {guidePages,guidePageHTML} from './ui/lens-guides.js';
 import {installRussianPhone,russianDigits} from './ui/russian-phone.js';
@@ -45,7 +46,7 @@ const home = $('#home'), view = $('#route-view'), main = $('#main-content');
 const cartVisionOffer=installCartVisionOffer({onBook:()=>startBooking(false,'vision_check')});
 window.addEventListener('storage',event=>{if(event.key===VISION_BOOKING_KEY||event.key===null)cartVisionOffer.sync();});
 const labels = {optical:'Оправы для зрения',sunglasses:'Солнцезащитные очки',women:'Женские',men:'Мужские',unisex:'Унисекс'};
-let resolvedProduct = null,checkoutController=null;
+let resolvedProduct = null,checkoutController=null,pickupReservationController=null;
 let products = [], brands = [], currentRoute = '', routeGeneration = 0, toastTimer;
 const safeDestination = value => { try { const url = new URL(value); return ['https:','http:'].includes(url.protocol) ? url.href : null; } catch { return null; } };
 const productById = id => products.find(product => product.id === id);
@@ -94,6 +95,9 @@ async function renderProduct(slug, generation) {
   const photo = product.images[0], related = filterProducts(products.filter(item => item.id !== product.id),{category:product.category,sort:'popular'}).slice(0,4);
   document.title = `${product.brand} ${product.model} — Имидж Оптика`;
   view.innerHTML = productDetailHTML(product,related,mockNotice);
+  pickupReservationController = mountPickupReservation(view,product,{
+    enabled:window.OPTIKA_CONFIG?.pickupReservations === true, openDialog
+  });
 }
 function renderFavorites() {
   const selected = products.filter(product => shopStore.isFavorite(product.id));document.title = 'Избранное — Имидж Оптика';
@@ -102,6 +106,7 @@ function renderFavorites() {
 function renderNotFound() { document.title = 'Страница не найдена — Имидж Оптика';view.innerHTML = `<section class="wrap saved-page">${emptyState('Эта страница не найдена', 'Возможно, модель больше не входит в коллекцию. Посмотрите другие варианты.')}</section>`; }
 async function renderRoute({scroll = true, focus = false} = {}) {
   checkoutController?.dispose();checkoutController=null;
+  pickupReservationController?.dispose();pickupReservationController=null;
 
   resolvedProduct = null;
   if(location.pathname.replace(/\/$/,'')==='/product' && new URLSearchParams(location.search).get('slug'))history.replaceState({},'',productPath(new URLSearchParams(location.search).get('slug')));

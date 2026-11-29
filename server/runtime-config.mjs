@@ -12,7 +12,7 @@ export function publicRuntimeConfiguration(env=process.env,{staging=env.STAGING!
 export function runtimeConfigurationScript(original,env=process.env,options={}){
  const settings=publicRuntimeConfiguration(env,options);
  return original+'\n// Additive public feature flags; no credentials or private environment values.\n'+
-  `window.OPTIKA_CONFIG=Object.freeze({...window.OPTIKA_CONFIG,serviceBookings:${settings.serviceBookings}});\n`+
+  `window.OPTIKA_CONFIG=Object.freeze({...window.OPTIKA_CONFIG,serviceBookings:${settings.serviceBookings},pickupReservations:${env.PICKUP_RESERVATIONS_ENABLED==='true'&&!!env.SUPABASE_SERVICE_ROLE_KEY}});\n`+
   `window.OPTIKA_ANALYTICS=Object.freeze({mode:${JSON.stringify(settings.analyticsMode)}});\n`;
 }
 export function metrikaCspSources(env=process.env,options={}){

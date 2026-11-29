@@ -29,6 +29,14 @@ export async function request(path, {method='GET', body, authenticated=false, he
     if(response.status===502 || response.status===503 || response.status===504) throw new Error('Сервер сайта не может связаться с базой Татнет. Повторите попытку позже.');
     if(response.status===429) throw new Error('Слишком много попыток. Подождите немного и повторите вход.');
     if(response.status===401 && authenticated) clearSession();
+    if(path==='/rest/v1/rpc/optika_transition_pickup_reservation'){
+      if(response.status===409){
+        if(result?.message==='product_already_reserved') throw new Error('На этот товар уже есть подтверждённая бронь.');
+        if(result?.message==='product_unavailable') throw new Error('Товар снят с публикации. Отмените бронь и свяжитесь с покупателем.');
+        throw new Error('Статус брони изменился. Проверьте запись в списке.');
+      }
+      if(response.status===404) throw new Error('Не удалось найти бронь. Обновите список.');
+    }
     if(response.status===409) throw new Error('Товар с такими данными уже существует. Обновите список товаров.');
     if(response.status===401 || response.status===403) throw new Error('Нет доступа. Проверьте вход и права администратора.');
     if(response.status===400 && path.startsWith('/auth/v1/token')) throw new Error('Не удалось войти. Проверьте электронную почту и пароль.');

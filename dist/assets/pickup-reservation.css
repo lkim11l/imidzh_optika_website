@@ -1,0 +1,19 @@
+.pickup-reservation{width:100%;max-width:280px}
+body .product-detail-actions .pickup-reservation-button{
+  width:100%;padding:12px 16px;min-height:54px;border:1px solid #3c2b22;
+  background:transparent;color:#3c2b22;line-height:1.35
+}
+body .product-detail-actions .pickup-reservation-button:hover{background:#f2ece3;border-color:#3c2b22;color:#3c2b22}
+#pickup-dialog{max-width:540px}
+#pickup-dialog h2{padding-right:24px;line-height:1.15}
+#pickup-dialog .pickup-model{margin:8px 0 16px}
+#pickup-dialog .pickup-summary{padding:12px 16px;margin-bottom:12px;background:#f2ece3;border-radius:12px}
+#pickup-dialog .pickup-summary p{margin:0 0 4px}
+#pickup-dialog .pickup-summary p:last-child{margin-bottom:0}
+#pickup-dialog .pickup-summary strong{white-space:nowrap;color:#3c2b22}
+#pickup-dialog form{margin-top:16px;gap:12px}
+#pickup-dialog .pickup-consent a{text-decoration:underline;font-size:.875em}
+#pickup-dialog .pickup-status{margin:0}
+#pickup-dialog [data-pickup-number]{overflow-wrap:anywhere}
+#pickup-dialog [data-pickup-success] h3{margin:16px 0 8px}
+@media(max-width:650px){.pickup-reservation{max-width:none}}

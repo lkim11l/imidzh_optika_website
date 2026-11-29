@@ -12,6 +12,7 @@ import {createOrdersHandler} from './orders.mjs';
 import {createOrderMailer} from './order-mail.mjs';
 import {createBookingMailer} from './booking-mail.mjs';
 import {createServiceBookingsHandler} from './service-bookings.mjs';
+import {createPickupReservationHandler} from './pickup-reservations.mjs';
 const bookingMailer=createBookingMailer();
 const orderMailer=createOrderMailer();
 const ordersHandler=createOrdersHandler({wake:orderMailer.drain});
@@ -21,7 +22,7 @@ import {adminStatus} from './admin-status.mjs';
 const root=fileURLToPath(new URL('../dist/',import.meta.url));
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.xml':'application/xml; charset=utf-8','.txt':'text/plain; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.mp4':'video/mp4','.ico':'image/x-icon'};
 const origin=new URL(supabaseConfig.url).origin;
-export function createApp({env=process.env,seoHandler=seo,imageHandler=productImage,statusHandler=adminStatus,backendHandler=backendProxy,orderHandler=ordersHandler,serviceBookingHandler=serviceBookingsHandler,staging=env.STAGING!=='false'}={}) {
+export function createApp({env=process.env,seoHandler=seo,imageHandler=productImage,statusHandler=adminStatus,backendHandler=backendProxy,orderHandler=ordersHandler,serviceBookingHandler=serviceBookingsHandler,pickupReservationHandler=createPickupReservationHandler({env}),staging=env.STAGING!=='false'}={}) {
  return http.createServer(async(req,res)=>{
   const metrika=metrikaCspSources(env,{staging});
   res.setHeader('X-Content-Type-Options','nosniff');
@@ -35,6 +36,7 @@ export function createApp({env=process.env,seoHandler=seo,imageHandler=productIm
    if(/^\/(admin|cookie)(\/|$)/.test(url.pathname)){res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');}
    if(['/api/orders','/api/orders/status'].includes(url.pathname))return await orderHandler(req,res);
    if(['/api/service-bookings','/api/service-bookings/status'].includes(url.pathname))return await serviceBookingHandler(req,res);
+   if(url.pathname==='/api/pickup-reservations')return await pickupReservationHandler(req,res);
    if(url.pathname==='/api/bookings/status'){
     res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json');
     if(req.method!=='GET'){res.statusCode=405;return res.end('{}');}
