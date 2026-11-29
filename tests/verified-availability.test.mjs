@@ -34,7 +34,7 @@ test('machine-readable and visible availability agree and expire together',()=>{
 
 test('all five confirmed feed identities and prices agree with the availability source',async()=>{
  const xml=await readFile(new URL('../dist/feeds/silhouette-five.xml',import.meta.url),'utf8');
- const offers=[...xml.matchAll(/<offer id="([^"]+)" available="true">([\s\S]*?)<\/offer>/g)];
+ const offers=[...xml.matchAll(/<offer id="([a-f0-9-]{36})" available="true">([\s\S]*?)<\/offer>/g)];
  assert.equal(offers.length,5);
  for(const [,id,body] of offers){
   const url=body.match(/<url>([^<]+)<\/url>/)?.[1], price=Number(body.match(/<price>(\d+)<\/price>/)?.[1]);
