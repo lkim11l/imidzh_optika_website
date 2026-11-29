@@ -110,6 +110,16 @@ async function renderRoute({scroll = true, focus = false} = {}) {
 
   resolvedProduct = null;
   if(location.pathname.replace(/\/$/,'')==='/product' && new URLSearchParams(location.search).get('slug'))history.replaceState({},'',productPath(new URLSearchParams(location.search).get('slug')));
+  if (location.pathname === '/' && location.hash === '#store') {
+    const landing = new URL(location.href);
+    if (landing.searchParams.get('utm_campaign') === 'prescription_visit') {
+      const group = landing.searchParams.get('utm_content');
+      if (group === 'recipe' || group === 'local') {
+        landing.hash = group === 'recipe' ? 'po-receptu' : 'optika-ryadom';
+        history.replaceState(history.state, '', landing);
+      }
+    }
+  }
   const generation = ++routeGeneration, path = location.pathname.replace(/\/$/,'') || '/';currentRoute = path;home.hidden = path !== '/';view.hidden = path === '/';
   document.querySelectorAll('.header nav a').forEach(link => { const selected = new URL(link.href).pathname === path && path !== '/';if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current'); });
   if(path === '/')document.title = 'Имидж Оптика — видеть больше';
@@ -278,11 +288,43 @@ window.addEventListener('optika:statechange',() => {
     if(wasFavorite){const target = view.querySelector('[data-favorite]') || view.querySelector('.empty-state .button');target?.focus({preventScroll:true});}
   }
 });
-window.addEventListener('popstate',() => renderRoute({focus:true}));
+function currentSalonEntrance() {
+  if (location.pathname !== '/') return null;
+  if (location.hash === '#store') return document.getElementById('optika-ryadom');
+  if (location.hash === '#po-receptu' || location.hash === '#optika-ryadom') {
+    return document.getElementById(location.hash.slice(1));
+  }
+  return null;
+}
+
+window.addEventListener('popstate', () => {
+  if (currentSalonEntrance() && !bookingController.isBusy()) {
+    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+  }
+  renderRoute({focus:true});
+});
 installHeroLeadFit();
 const homepageContent=applyContent().catch(()=>undefined);
 const collectionRoute=()=>/^\/(brands|catalog|product|favorites|checkout|cart)(\/|$)/.test(location.pathname);
 if(!collectionRoute())await renderRoute({scroll:!!location.hash});
+// The home page grows as the catalogue and brand images load. Preserve the
+// entry point while that layout settles, then let the visitor scroll freely.
+const initialEntrance = currentSalonEntrance();
+if (initialEntrance) {
+  const events = new AbortController();
+  const align = () => {
+    if (!events.signal.aborted && currentSalonEntrance() === initialEntrance) {
+      initialEntrance.scrollIntoView({behavior:'instant'});
+    }
+  };
+  const changes = new ResizeObserver(align);
+  const stop = () => { changes.disconnect(); events.abort(); };
+  changes.observe(home);
+  for (const type of ['pointerdown', 'wheel', 'touchstart', 'keydown', 'popstate', 'hashchange', 'pagehide']) {
+    window.addEventListener(type, stop, {passive:true, signal:events.signal});
+  }
+  window.addEventListener('pageshow', () => requestAnimationFrame(align), {once:true, signal:events.signal});
+}
 try {
   [products,brands] = await Promise.all([productRepository.getProducts(),productRepository.getBrands()]);shopStore.initialize(products);if(!products.some(p=>p.isMock))mockNotice="";
   $('#featured-products').innerHTML = productGrid(products.filter(product => product.isFeatured).slice(0,4));$('#featured-products').setAttribute('aria-busy','false');

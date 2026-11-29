@@ -1,0 +1,102 @@
+/* Keep both actions near the top, including on the first visit with the cookie notice. */
+#home .salon-visit {
+  --visit-ink: #37291f;
+  --visit-accent: #614933;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr minmax(240px, .73fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 84px);
+  padding: clamp(28px, 4vw, 64px);
+  color: var(--visit-ink);
+  text-align: left;
+  background: #f3eee5;
+  border: 1px solid #ded3c2;
+  border-radius: 12px;
+  scroll-margin-top: 0;
+}
+#home .salon-visit-recipe { margin-block: clamp(24px, 4vw, 60px); }
+#home .salon-visit-local { grid-column: 1 / -1; margin-bottom: 16px; }
+#home .salon-visit h2 {
+  margin: 0;
+  color: var(--visit-ink);
+  font: 500 clamp(28px, 3.2vw, 46px)/1.1 'Montserrat', sans-serif;
+  letter-spacing: -.045em;
+  text-transform: none;
+}
+#home .salon-visit p {
+  margin: 10px 0 0;
+  color: #4f3f30;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.salon-visit-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+#home .salon-visit-actions a {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1px solid var(--visit-ink);
+  border-radius: 7px;
+  color: var(--visit-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#home .salon-visit-actions .salon-visit-phone { background: var(--visit-ink); color: #fff; }
+.salon-visit-phone svg { width: 17px; height: 17px; flex: none; }
+#home .salon-visit-vision {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 13px 16px;
+  color: var(--visit-ink);
+  background: #fffdf8;
+  border-inline-start: 3px solid #9b754a;
+  border-radius: 3px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.salon-visit-vision strong { font-size: 17px; font-weight: 650; }
+.salon-visit-vision small { grid-column: 1 / -1; color: #615344; font-size: 13px; }
+.salon-visit-vision > span { font-size: 21px; }
+#home .salon-visit a:focus-visible { outline: 3px solid #7a4721; outline-offset: 3px; }
+#home .salon-visit a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  #home .salon-visit { grid-template-columns: 1fr; gap: 14px; padding: 16px; }
+  #home .salon-visit h2 { font-size: clamp(22px, 5.8vw, 30px); line-height: 1.12; }
+  #home .salon-visit p { font-size: 14px; line-height: 1.4; margin-top: 7px; }
+  .salon-visit-actions { gap: 6px; margin-top: 12px; }
+  #home .salon-visit-actions a { min-height: 44px; padding: 8px 10px; gap: 5px; font-size: 14px; }
+  #home .salon-visit-vision { padding: 10px 11px; }
+  .salon-visit-vision strong { font-size: 16px; }
+  #home .salon-visit-extra > p { margin-top: 10px; }
+}
+@media (max-width: 359px) {
+  #home .salon-visit { padding: 12px; gap: 10px; }
+  .salon-visit-phone svg { display: none; }
+  #home .salon-visit-actions a { font-size: 13px; }
+}
+
+/* The existing header already reserves scroll padding. Use its compact mobile
+   height on these entrances so the phone stays above the first-visit notice. */
+html:has(.salon-visit:target, #store:target) { scroll-padding-top: 108px; }
+@media (max-width: 380px) {
+  html:has(.salon-visit:target, #store:target) { scroll-padding-top: 99px; }
+  .salon-visit-phone svg { display: none; }
+  .salon-visit-actions { gap: 5px; }
+  #home .salon-visit-actions a { padding-inline: 8px; }
+}
+@media (max-width: 380px) and (max-height: 640px) {
+  html:has(.salon-visit:target, #store:target) .cookie-notice {
+    gap: 6px;
+    padding: 11px 14px;
+  }
+  html:has(.salon-visit:target, #store:target) .cookie-notice p { line-height: 1.4; }
+}

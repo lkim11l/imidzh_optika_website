@@ -10,7 +10,7 @@ export const preservedStylesBaseline=Object.freeze({
  path:'dist/assets/site.ed43d727a216.css',
  sha256:'ed43d727a216cda1f2a2f48722857d330b0487101271e0c7c764ae0062d5c622'
 });
-export const additiveStyleSources=Object.freeze(['dist/assets/service-pages.css','dist/assets/booking.css','dist/assets/pickup-reservation.css']);
+export const additiveStyleSources=Object.freeze(['dist/assets/service-pages.css','dist/assets/booking.css','dist/assets/pickup-reservation.css','dist/assets/salon-visit.css']);
 const defaultRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const sha256=value=>createHash('sha256').update(value).digest('hex');
 
