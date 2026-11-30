@@ -1,3 +1,5 @@
+import {createSalonAdVisit, salonAdEntry} from './data/salon-ad-visit.js?v=1';
+
 // Explicit opt-in only. Local previews use the in-memory dry-run transport.
 export const METRIKA_COUNTER_ID = 114111350;
 export const ANALYTICS_DIRECTIONS = Object.freeze(['vision_check', 'progressive', 'miyosmart']);
@@ -63,6 +65,11 @@ export function sanitizeAnalyticsURL(value) {
     const candidate = original.searchParams.get(name);
     if (values.has(candidate)) safe.searchParams.set(name, candidate);
   }
+  const entry = salonAdEntry(original);
+  if (entry) {
+    safe.searchParams.set('utm_campaign', 'prescription_visit');
+    safe.searchParams.set('utm_content', entry);
+  }
   return safe.href;
 }
 
@@ -103,10 +110,12 @@ export function createAnalytics(options = {}) {
   const records = [];
   const acceptedRequests = new Set();
   const acceptedOrders = new Set();
+  const salonVisit = createSalonAdVisit(browserWindow);
   let initialized = false;
   let ym = options.ym;
   let previousRoute = null;
   let previousURL = null;
+  let previousAdEntry = null;
 
   function initializeProduction() {
     if (mode !== 'production') return false;
@@ -170,11 +179,12 @@ export function createAnalytics(options = {}) {
     }
   }
 
-  function navigate(value = location) {
+  function navigate(value = location, {historyTraversal = false} = {}) {
     if (mode === 'disabled') return false;
     const original = parseURL(value);
     const route = canonicalPath(original.pathname);
-    if (route === previousRoute) return false;
+    const adEntry = salonVisit.navigate(original, historyTraversal);
+    if (route === previousRoute && adEntry === previousAdEntry) return false;
     const url = sanitizeAnalyticsURL(original);
     const direction = directionForPath(original);
     const path = new URL(url).pathname;
@@ -184,7 +194,9 @@ export function createAnalytics(options = {}) {
       title: TITLES[path] ?? 'Страница сайта',
       params: direction ? {direction} : {}
     };
+    if (adEntry) record.params.ad_entry = adEntry;
     if (!emit(record)) return false;
+    previousAdEntry = adEntry;
     previousRoute = route;
     previousURL = url;
     return true;
@@ -202,6 +214,15 @@ export function createAnalytics(options = {}) {
     });
   }
 
+  function trackSalonAdAction(action) {
+    if (mode === 'disabled' || (action !== 'phone' && action !== 'route')) return false;
+    if (!ensurePage()) return false;
+    const entry = salonVisit.touch();
+    if (!entry) return false;
+    const name = action === 'phone' ? 'salon_ad_phone' : 'salon_ad_route';
+    return emit({type: 'goal', name, url: previousURL, params: {ad_entry: entry}});
+  }
+
   function bookingSuccess(direction, confirmation) {
     if (!DIRECTIONS.has(direction) || confirmation?.accepted !== true) return false;
     const key = confirmation.requestId;
@@ -211,7 +232,13 @@ export function createAnalytics(options = {}) {
       type: 'goal', name: 'booking_success', url: previousURL,
       params: {event: 'booking_success', direction}
     });
-    if (accepted) acceptedRequests.add(key);
+    if (accepted) {
+      acceptedRequests.add(key);
+      const entry = salonVisit.touch();
+      if (entry && direction === 'vision_check') {
+        emit({type: 'goal', name: 'salon_ad_vision_request', url: previousURL, params: {ad_entry: entry}});
+      }
+    }
     return accepted;
   }
 
@@ -230,7 +257,7 @@ export function createAnalytics(options = {}) {
 
   return Object.freeze({
     mode, counterId: METRIKA_COUNTER_ID,
-    navigate, trackContact, bookingSuccess, orderRequestSuccess,
+    navigate, trackContact, trackSalonAdAction, bookingSuccess, orderRequestSuccess,
     getEvents: () => clone(records)
   });
 }

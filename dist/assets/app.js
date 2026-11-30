@@ -29,7 +29,7 @@ import { productRepository, filterProducts } from './data/product-repository.js'
 import { shopStore } from './state/store.js';
 import { escapeHTML as esc, money, icon, productGrid, emptyState, ProductImage, modelCount } from './ui/components.js?v=no-cart1';
 import { installProductImages, setProductImageSource } from './ui/product-image.js';
-import {createAnalytics,directionForPath} from './analytics.js';
+import {createAnalytics,directionForPath} from './analytics.js?v=salonadgoals1';
 import {createServiceBookingTransport,legacyVisionPayload} from './data/service-bookings.js';
 import {createBookingController} from './ui/booking-controller.js';
 const fixtureMode=window.OPTIKA_TEST?.enabled===true;
@@ -104,7 +104,7 @@ function renderFavorites() {
   view.innerHTML = `<section class="saved-page wrap">${breadcrumb([{label:'Избранное'}])}<div class="catalog-heading"><p class="eyebrow">ВАШ ВЫБОР</p><h1>То, что понравилось.</h1><p>Сохраните модели, чтобы вернуться к ним перед примеркой.</p></div>${selected.length ? `${mockNotice}<p class="results-count" role="status">${modelCount(selected.length)}</p>${productGrid(selected)}` : emptyState('Найдите то, что вам близко', 'Нажмите на сердце у модели — она останется здесь после обновления страницы.')}</section>`;
 }
 function renderNotFound() { document.title = 'Страница не найдена — Имидж Оптика';view.innerHTML = `<section class="wrap saved-page">${emptyState('Эта страница не найдена', 'Возможно, модель больше не входит в коллекцию. Посмотрите другие варианты.')}</section>`; }
-async function renderRoute({scroll = true, focus = false} = {}) {
+async function renderRoute({scroll = true, focus = false, historyTraversal = false} = {}) {
   checkoutController?.dispose();checkoutController=null;
   pickupReservationController?.dispose();pickupReservationController=null;
 
@@ -140,7 +140,7 @@ async function renderRoute({scroll = true, focus = false} = {}) {
   document.querySelector('meta[name=robots]')?.setAttribute('content',fixtureMode?'noindex,nofollow':meta.index?'index,follow':'noindex,follow');
   document.getElementById('seo-data')?.remove();
   const schemas=pageSchemas(path,meta,resolvedProduct,guidePages[path]?.breadcrumbs);if(schemas.length){const schema=document.createElement('script');schema.id='seo-data';schema.type='application/ld+json';schema.textContent=JSON.stringify(schemas);document.head.append(schema);}
-  analytics.navigate(location.href);
+  analytics.navigate(location.href,{historyTraversal});
   updateCountsAndHearts();setupReveals();if(focus)main.focus({preventScroll:true});
   if(scroll) {if(location.hash)document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'});}
   cartVisionOffer.visit({path,hasItems:!!view.querySelector('.cart-next')});
@@ -201,7 +201,13 @@ document.addEventListener('click',event => {
     if(button.dataset.gallerySrc || button.hasAttribute('data-gallery-detail')){const detail = button.hasAttribute('data-gallery-detail');$('#gallery-main').classList.toggle('show-detail',detail);if(!detail){setProductImageSource($('#gallery-image'),button.dataset.gallerySrc,button.dataset.galleryAlt);}document.querySelectorAll('.gallery-thumb').forEach(thumb => {thumb.classList.toggle('selected',thumb === button);thumb.setAttribute('aria-pressed',String(thumb === button));});}
   }
   const link = event.target.closest('a[href]');
-  if(link&&event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){const target=new URL(link.href),channel=target.protocol==='tel:'?'phone':target.hostname==='t.me'?'telegram':null;if(channel)analytics.trackContact(link.dataset.direction||directionForPath(location.href),channel);}
+  if (link && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    if (link.matches('.salon-visit .salon-visit-phone')) analytics.trackSalonAdAction('phone');
+    if (link.matches('.salon-visit .salon-visit-route')) analytics.trackSalonAdAction('route');
+    const target = new URL(link.href);
+    const channel = target.protocol === 'tel:' ? 'phone' : target.hostname === 't.me' ? 'telegram' : null;
+    if (channel) analytics.trackContact(link.dataset.direction || directionForPath(location.href), channel);
+  }
   if(!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute('download'))return;
   const url = new URL(link.href);if(url.origin !== location.origin || url.hash === '#main-content')return;event.preventDefault();
   const key = ({'/catalog':'catalog','/catalog/optical':'frames','/catalog/sunglasses':'sunglasses'})[url.pathname], destination = key && safeDestination(window.OPTIKA_CONFIG.commerce[key]);
@@ -301,7 +307,7 @@ window.addEventListener('popstate', () => {
   if (currentSalonEntrance() && !bookingController.isBusy()) {
     document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
   }
-  renderRoute({focus:true});
+  renderRoute({focus:true,historyTraversal:true});
 });
 installHeroLeadFit();
 const homepageContent=applyContent().catch(()=>undefined);
