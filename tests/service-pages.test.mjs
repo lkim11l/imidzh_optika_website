@@ -106,7 +106,7 @@ test('adult page retains deep links and uses supported brands without inventing 
 test('progressive owner-updated prices omit price units while frame and work conditions remain clear',()=>{
  const html=guidePageHTML('/lenses/progressivnye-linzy');
  const price=sectionHTML(html,'price');
- assert.match(price,/15 000–80 000 ₽/);
+ assert.match(price,/7 500–40 000 ₽/);
  assert.match(price,/<th scope="row">Оправа<\/th><td>Рассчитывается отдельно/);
  assert.match(price,/Включение работ в стоимость уточните до оформления/);
  assert.match(price,/Полную стоимость выбранных очков с оправой согласуйте до оформления/);
@@ -121,7 +121,7 @@ test('progressive commercial offer supplements the original introduction',()=>{
  const html=guidePageHTML('/lenses/progressivnye-linzy');
  const offer=sectionHTML(html,'salon-offer');
  assert.match(offer,/HOYA, Seiko и ZEISS/);
- assert.match(offer,/15 000–80 000 ₽/);
+ assert.match(offer,/7 500–40 000 ₽/);
  assert.match(offer,/Оправа рассчитывается отдельно/);
  assert.match(offer,/10–14 рабочих дней/);
  const options=sectionHTML(html,'salon-options');

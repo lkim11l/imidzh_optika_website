@@ -28,7 +28,7 @@ test('progressive price additions use the revised range without changing the ori
  const page=guidePages['/lenses/progressivnye-linzy'];
  for(const id of ['salon-offer','price','salon-questions']){
   const section=page.sections.find(s=>s[0]===id);assert.ok(section);
-  assert.match(section[2],/15 000–80 000 ₽/);assert.doesNotMatch(section[2],priceUnits);
+  assert.match(section[2],/7 500–40 000 ₽/);assert.doesNotMatch(section[2],priceUnits);
   assert.doesNotMatch(section[2],/30 000|160 000/);
  }
  assert.match(page.sections.find(s=>s[0]==='price')[2],/Оправа<\/th><td>Рассчитывается отдельно/);
@@ -37,7 +37,7 @@ test('progressive price additions use the revised range without changing the ori
 
 test('home service cards and lenses navigation show the same approved pricing presentation',()=>{
  const block=shell.match(/<section class="section wrap" aria-labelledby="service-directions">[\s\S]*?<\/section>/)?.[0];
- assert.ok(block);assert.match(block,/15 000–80 000 ₽/);
+ assert.ok(block);assert.match(block,/7 500–40 000 ₽/);
  for(const [,price] of options)assert.ok(block.includes(price+' ₽'),price);
  for(const name of ['Full Control','iQ S.P.A.R.K.','Full Control STX'])assert.ok(block.includes(name),name);
  assert.doesNotMatch(block,priceUnits);assert.doesNotMatch(block,/20 000|28 000|30 000|160 000|Standard/);
