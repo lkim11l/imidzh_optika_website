@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<yml_catalog date="2026-11-29T16:52:45+03:00">
+<yml_catalog date="2026-12-07T14:11:23+03:00">
   <shop>
     <name>Оптика Имидж</name>
     <company>ИП Ким Эдуард Олегович</company>
@@ -532,6 +532,196 @@
         <vendor>DITA</vendor>
         <description>Оправа для очков DITA Senator-Three DTX137-A-02-Z Matte Navy - Antique Silver Clear.</description>
       </offer>
+      <offer id="9d56be0f338049b5b48f" available="true">
+        <url>https://optikim.ru/product/dolce-gabbana-dg-3319-502-9d56be0f338049b5b48f023b876d0cc5</url>
+        <price>26497</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=27ac9b1b-4f96-4112-94ed-aceb7fae0a67.png&amp;w=640</picture>
+        <name>Оправа для очков Dolce &amp; Gabbana DG 3319 502</name>
+        <vendor>Dolce &amp; Gabbana</vendor>
+        <description>Оправа для очков Dolce &amp; Gabbana DG 3319 502.</description>
+      </offer>
+      <offer id="1e94a62ff0da42f19209" available="true">
+        <url>https://optikim.ru/product/dolce-gabbana-dg-4396-3313-8g-modern-print-collection-1e94a62ff0da42f19209b736be0311b1</url>
+        <price>34997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=146710c8-3f66-4301-88c7-2a30d7a6a183.png&amp;w=640</picture>
+        <name>Солнцезащитные очки Dolce &amp; Gabbana DG 4396 3313/8G Modern Print Collection</name>
+        <vendor>Dolce &amp; Gabbana</vendor>
+        <description>Солнцезащитные очки Dolce &amp; Gabbana DG 4396 3313/8G Modern Print Collection.</description>
+      </offer>
+      <offer id="a23723096bed499cb9f4" available="true">
+        <url>https://optikim.ru/product/dolce-gabbana-dg-5064-501-a23723096bed499cb9f4704f7b896109</url>
+        <price>29997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=78b93252-8b50-4fa6-bac6-722faa7f0a97.png&amp;w=640</picture>
+        <name>Оправа для очков Dolce &amp; Gabbana DG 5064 501</name>
+        <vendor>Dolce &amp; Gabbana</vendor>
+        <description>Оправа для очков Dolce &amp; Gabbana DG 5064 501.</description>
+      </offer>
+      <offer id="541be0ff4ee44d0d81ba" available="true">
+        <url>https://optikim.ru/product/dolce-gabbana-dg-6187-501-87-3n-elastic-541be0ff4ee44d0d81baf6f099d16015</url>
+        <price>31497</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=3de7ede1-9070-48cf-8da6-2cfa993162b1.png&amp;w=640</picture>
+        <name>Солнцезащитные очки Dolce &amp; Gabbana DG 6187 501/87 3N Elastic</name>
+        <vendor>Dolce &amp; Gabbana</vendor>
+        <description>Солнцезащитные очки Dolce &amp; Gabbana DG 6187 501/87 3N Elastic.</description>
+      </offer>
+      <offer id="e94834c29acf49d78e34" available="true">
+        <url>https://optikim.ru/product/dolce-gabbana-dg3352-501-black-e94834c29acf49d78e340e71fd02f508</url>
+        <price>27497</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=820b71ff-7b81-4992-8ff4-f1c0d110e734.png&amp;w=640</picture>
+        <name>Оправа для очков Dolce &amp; Gabbana DG3352 501 Black</name>
+        <vendor>Dolce &amp; Gabbana</vendor>
+        <description>Оправа для очков Dolce &amp; Gabbana DG3352 501 Black.</description>
+      </offer>
+      <offer id="de1c6e479f584f698d90" available="true">
+        <url>https://optikim.ru/product/dolce-gabbana-dg3375b-501-black-de1c6e479f584f698d9022f29dffedd3</url>
+        <price>28997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=8ca951fb-2b66-4508-b5fd-dd00428eb636.png&amp;w=640</picture>
+        <name>Оправа для очков Dolce &amp; Gabbana DG3375B 501 Black</name>
+        <vendor>Dolce &amp; Gabbana</vendor>
+        <description>Оправа для очков Dolce &amp; Gabbana DG3375B 501 Black.</description>
+      </offer>
+      <offer id="33a357e2cb9b46e09733" available="true">
+        <url>https://optikim.ru/product/dolce-gabbana-dg3378-3299-33a357e2cb9b46e097338cad45b871af</url>
+        <price>32797</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=22119cf7-6a90-45b6-8a0d-e01db2e4abb9.png&amp;w=640</picture>
+        <name>Оправа для очков Dolce &amp; Gabbana DG3378 3299</name>
+        <vendor>Dolce &amp; Gabbana</vendor>
+        <description>Оправа для очков Dolce &amp; Gabbana DG3378 3299.</description>
+      </offer>
+      <offer id="eb57716506bc40d4ab5a" available="true">
+        <url>https://optikim.ru/product/dolce-gabbana-dg3391b-501-black-eb57716506bc40d4ab5ae52b6f526d58</url>
+        <price>33497</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=0c30f5f2-8e9f-4b55-852b-3f5d26e5b9c6.png&amp;w=640</picture>
+        <name>Оправа для очков Dolce &amp; Gabbana DG3391B 501 Black</name>
+        <vendor>Dolce &amp; Gabbana</vendor>
+        <description>Оправа для очков Dolce &amp; Gabbana DG3391B 501 Black.</description>
+      </offer>
+      <offer id="453cfb61af6c4969a80d" available="true">
+        <url>https://optikim.ru/product/dolce-gabbana-dg4479-501-87-logo-plaque-453cfb61af6c4969a80df12f91f066d3</url>
+        <price>39597</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=70b96a77-ae42-478a-9b39-8d34f97c1d8c.png&amp;w=640</picture>
+        <name>Солнцезащитные очки Dolce &amp; Gabbana DG4479 501/87 Logo Plaque</name>
+        <vendor>Dolce &amp; Gabbana</vendor>
+        <description>Солнцезащитные очки Dolce &amp; Gabbana DG4479 501/87 Logo Plaque.</description>
+      </offer>
+      <offer id="3abf1210019348bbb21a" available="true">
+        <url>https://optikim.ru/product/dolce-gabbana-dg5070-501-3abf1210019348bbb21afb5559d7c121</url>
+        <price>27997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=5fa70c14-96b2-42de-9b32-1ce377187cbd.png&amp;w=640</picture>
+        <name>Оправа для очков Dolce &amp; Gabbana DG5070 501</name>
+        <vendor>Dolce &amp; Gabbana</vendor>
+        <description>Оправа для очков Dolce &amp; Gabbana DG5070 501.</description>
+      </offer>
+      <offer id="4698cdd85adc41c6a7ee" available="true">
+        <url>https://optikim.ru/product/dolce-gabbana-dg5083-501-4698cdd85adc41c6a7ee42ad01cc90f1</url>
+        <price>26497</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=20d80b61-7b0a-4140-909e-de179c4117a6.png&amp;w=640</picture>
+        <name>Оправа для очков Dolce &amp; Gabbana DG5083 501</name>
+        <vendor>Dolce &amp; Gabbana</vendor>
+        <description>Оправа для очков Dolce &amp; Gabbana DG5083 501.</description>
+      </offer>
+      <offer id="e9372aca522749929911" available="true">
+        <url>https://optikim.ru/product/fred-fg-50032u-031-e9372aca522749929911ca874ca1797a</url>
+        <price>74997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=f9ddad56-6ca3-4ddf-8962-1129cf8e51c9.png&amp;w=640</picture>
+        <name>Оправа для очков FRED FG 50032U 031</name>
+        <vendor>FRED</vendor>
+        <description>Оправа для очков FRED FG 50032U 031.</description>
+      </offer>
+      <offer id="33b1694560064a238f4d" available="true">
+        <url>https://optikim.ru/product/fred-fg40005u-30p-oro-verde-33b1694560064a238f4d7565081f651b</url>
+        <price>60997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=c39bf827-1d95-4833-9cf3-13a58d02a068.png&amp;w=640</picture>
+        <name>Солнцезащитные очки FRED FG40005U 30P Oro Verde</name>
+        <vendor>FRED</vendor>
+        <description>Солнцезащитные очки FRED FG40005U 30P Oro Verde.</description>
+      </offer>
+      <offer id="281b9720dd974e5196f7" available="true">
+        <url>https://optikim.ru/product/fred-fg40007u-30v-3-281b9720dd974e5196f7b32b76d01aeb</url>
+        <price>82497</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=d0b151c0-6a5f-4df3-8ee3-804fc8977106.png&amp;w=640</picture>
+        <name>Солнцезащитные очки FRED FG40007U 30V *3</name>
+        <vendor>FRED</vendor>
+        <description>Солнцезащитные очки FRED FG40007U 30V *3.</description>
+      </offer>
+      <offer id="6cd33ad9397445168dfe" available="true">
+        <url>https://optikim.ru/product/fred-fg40013u-30d-oro-grigio-6cd33ad9397445168dfed1b1f015e3d4</url>
+        <price>81997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=c32afb1a-de2e-4091-853e-0836bc25992e.png&amp;w=640</picture>
+        <name>Солнцезащитные очки FRED FG40013U 30D Oro Grigio</name>
+        <vendor>FRED</vendor>
+        <description>Солнцезащитные очки FRED FG40013U 30D Oro Grigio.</description>
+      </offer>
+      <offer id="b635a18eacb94910978a" available="true">
+        <url>https://optikim.ru/product/fred-fg50001u-032-gold-plated-b635a18eacb94910978a0274a10c1f85</url>
+        <price>121997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=e0169134-e9ef-4a9a-84c8-4bc996ab6d44.png&amp;w=640</picture>
+        <name>Оправа для очков FRED FG50001U 032 Gold Plated</name>
+        <vendor>FRED</vendor>
+        <description>Оправа для очков FRED FG50001U 032 Gold Plated.</description>
+      </offer>
+      <offer id="a8111f769ea240f88a46" available="true">
+        <url>https://optikim.ru/product/fred-fg50007-002-a8111f769ea240f88a46b8767e37b160</url>
+        <price>47497</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=db08ccd7-ae0f-467c-93d7-cb1a02f0370a.png&amp;w=640</picture>
+        <name>Оправа для очков FRED FG50007 002</name>
+        <vendor>FRED</vendor>
+        <description>Оправа для очков FRED FG50007 002.</description>
+      </offer>
+      <offer id="1d30d60219b24daa922f" available="true">
+        <url>https://optikim.ru/product/fred-ste-helene-f2-102-1d30d60219b24daa922ff4d66452867e</url>
+        <price>70997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=39e01a06-ee17-4132-adce-884c2b9e910b.png&amp;w=640</picture>
+        <name>Солнцезащитные очки FRED STE HELENE F2 102</name>
+        <vendor>FRED</vendor>
+        <description>Солнцезащитные очки FRED STE HELENE F2 102.</description>
+      </offer>
+      <offer id="9899857e232949588123" available="true">
+        <url>https://optikim.ru/product/gold-wood-alpha-01-9899857e2329495881235ee5fbdeb0c7</url>
+        <price>99997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=cc883422-b811-4d31-b70e-9021f569e9d0.png&amp;w=640</picture>
+        <name>Оправа для очков Gold &amp; Wood ALPHA 01</name>
+        <vendor>Gold &amp; Wood</vendor>
+        <description>Оправа для очков Gold &amp; Wood ALPHA 01.</description>
+      </offer>
       <offer id="32ca77ff3b2c481e85d8" available="true">
         <url>https://optikim.ru/product/gold-wood-bora-01-01-32ca77ff3b2c481e85d85d3f9946dfb1</url>
         <price>98997</price>
@@ -551,6 +741,16 @@
         <name>Оправа для очков Gold &amp; Wood Lola 01.02</name>
         <vendor>Gold &amp; Wood</vendor>
         <description>Оправа для очков Gold &amp; Wood Lola 01.02.</description>
+      </offer>
+      <offer id="fa8b95611021416e888b" available="true">
+        <url>https://optikim.ru/product/gold-wood-orsay-04-01-fa8b95611021416e888bdd6af5838d6d</url>
+        <price>84997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=7bbaae4a-81e2-4bd9-ad23-59a61e74ef6f.png&amp;w=640</picture>
+        <name>Оправа для очков Gold &amp; Wood ORSAY 04.01</name>
+        <vendor>Gold &amp; Wood</vendor>
+        <description>Оправа для очков Gold &amp; Wood ORSAY 04.01.</description>
       </offer>
       <offer id="5e965adf8753499a8768" available="true">
         <url>https://optikim.ru/product/gold-wood-stela-02-04-5e965adf8753499a876812f79e09bbb4</url>
@@ -1132,6 +1332,36 @@
         <vendor>MOVITRA</vendor>
         <description>Оправа для очков MOVITRA NEXUS 05 Crystal Light Brown Titanium.</description>
       </offer>
+      <offer id="b4584f337fd74178a5cd" available="true">
+        <url>https://optikim.ru/product/prada-pr-06svf-1ab1o1-b4584f337fd74178a5cdf743abe1a247</url>
+        <price>27497</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=0e7bb821-cb94-4257-a1d6-a247da9eaa48.png&amp;w=640</picture>
+        <name>Оправа для очков PRADA PR 06SVF 1AB1O1</name>
+        <vendor>PRADA</vendor>
+        <description>Оправа для очков PRADA PR 06SVF 1AB1O1.</description>
+      </offer>
+      <offer id="563b12b30df64ceb94d0" available="true">
+        <url>https://optikim.ru/product/prada-pr-08wv-2bm1o1-563b12b30df64ceb94d07edf80ed841b</url>
+        <price>34497</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=6985eb99-bc41-49f9-a764-6cd2c805fcd0.png&amp;w=640</picture>
+        <name>Оправа для очков PRADA PR 08WV 2BM1O1</name>
+        <vendor>PRADA</vendor>
+        <description>Оправа для очков PRADA PR 08WV 2BM1O1.</description>
+      </offer>
+      <offer id="647246fc75ac4ff9b3bf" available="true">
+        <url>https://optikim.ru/product/prada-pr-15xv-05c1o1-blu-medium-havana-647246fc75ac4ff9b3bf4b9547f9b543</url>
+        <price>28997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=70fe94f7-0efc-4c29-8df8-d64308f81d73.png&amp;w=640</picture>
+        <name>Оправа для очков PRADA PR 15XV 05C1O1 Blu/medium Havana</name>
+        <vendor>PRADA</vendor>
+        <description>Оправа для очков PRADA PR 15XV 05C1O1 Blu/medium Havana.</description>
+      </offer>
       <offer id="a7b3ce037d9849a39d31" available="true">
         <url>https://optikim.ru/product/renaissance-lix-cat3-18kt-titanium-a7b3ce037d9849a39d31b1ed5d07215d</url>
         <price>54997</price>
@@ -1371,6 +1601,16 @@
         <name>Оправа для очков Silhouette 1618_75 9130 54/15 Silhouette Sil_Illusion_Lite</name>
         <vendor>Silhouette</vendor>
         <description>Оправа для очков Silhouette 1618_75 9130 54/15 Silhouette Sil_Illusion_Lite. Материал оправы: Титан+пластик. Форма: Кошачий глаз. Цвет: Черный.</description>
+      </offer>
+      <offer id="e4c3800059ca4b32a27d" available="true">
+        <url>https://optikim.ru/product/silhouette-1621-75-4510-55-14-sil-clear-sky-e4c3800059ca4b32a27dcdd586d81a4b</url>
+        <price>25997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=bf565d8c-1eca-496e-859e-00c04bb0ffd1.png&amp;w=640</picture>
+        <name>Оправа для очков Silhouette 1621_75 4510 55/14 Sil_Clear_Sky</name>
+        <vendor>Silhouette</vendor>
+        <description>Оправа для очков Silhouette 1621_75 4510 55/14 Sil_Clear_Sky. Материал оправы: Пластик. Форма: Квадратные. Цвет: Синий.</description>
       </offer>
       <offer id="a1119b646cbc46c08533" available="true">
         <url>https://optikim.ru/product/silhouette-1623-75-3530-55-15-silhouette-sil-vibrant-horizon-a1119b646cbc46c08533079ff6d510ba</url>
@@ -3171,6 +3411,26 @@
         <name>Оправа для очков Silhouette 5578_75 9240 52/19 Sil_Dynamics_Colorwave</name>
         <vendor>Silhouette</vendor>
         <description>Оправа для очков Silhouette 5578_75 9240 52/19 Sil_Dynamics_Colorwave. Материал оправы: Титан. Форма: Круглые. Цвет: Черный.</description>
+      </offer>
+      <offer id="3d4d1dc2564d4b57aac0" available="true">
+        <url>https://optikim.ru/product/silhouette-5583-75-6040-55-18-sil-dynamics-dawn-3d4d1dc2564d4b57aac02b1367615ab7</url>
+        <price>32997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=6e41bcfd-20e3-407b-baee-39d29aa4b290.png&amp;w=640</picture>
+        <name>Оправа для очков Silhouette 5583_75 6040 55/18 Sil_Dynamics_Dawn</name>
+        <vendor>Silhouette</vendor>
+        <description>Оправа для очков Silhouette 5583_75 6040 55/18 Sil_Dynamics_Dawn.</description>
+      </offer>
+      <offer id="102c6894705047be9430" available="true">
+        <url>https://optikim.ru/product/silhouette-5583-75-6560-55-18-sil-dynamics-dawn-102c6894705047be9430f4381ef09f89</url>
+        <price>32997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=662b4166-6692-45f9-89ad-5fafc6e97eaf.png&amp;w=640</picture>
+        <name>Оправа для очков Silhouette 5583_75 6560 55/18 Sil_Dynamics_Dawn</name>
+        <vendor>Silhouette</vendor>
+        <description>Оправа для очков Silhouette 5583_75 6560 55/18 Sil_Dynamics_Dawn. Материал оправы: Титан. Форма: Прямоугольные. Цвет: Серый.</description>
       </offer>
       <offer id="e8cc712aac7944bb8b27" available="true">
         <url>https://optikim.ru/product/silhouette-5586-dl-6040-55-17-sil-thevisionary-e8cc712aac7944bb8b27b058369077d9</url>
@@ -5201,66 +5461,6 @@
         <name>Оправа для очков Zilli ZL 60056 C03 TITANIUM</name>
         <vendor>Zilli</vendor>
         <description>Оправа для очков Zilli ZL 60056 C03 TITANIUM.</description>
-      </offer>
-      <offer id="6cd33ad9397445168dfe" available="true">
-        <url>https://optikim.ru/product/fred-fg40013u-30d-oro-grigio-6cd33ad9397445168dfed1b1f015e3d4</url>
-        <price>81997</price>
-        <currencyId>RUR</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://optikim.ru/api/product-image?file=c32afb1a-de2e-4091-853e-0836bc25992e.png&amp;w=640</picture>
-        <name>Солнцезащитные очки FRED FG40013U 30D Oro Grigio</name>
-        <vendor>FRED</vendor>
-        <description>Солнцезащитные очки FRED FG40013U 30D Oro Grigio.</description>
-      </offer>
-      <offer id="9899857e232949588123" available="true">
-        <url>https://optikim.ru/product/gold-wood-alpha-01-9899857e2329495881235ee5fbdeb0c7</url>
-        <price>99997</price>
-        <currencyId>RUR</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://optikim.ru/api/product-image?file=cc883422-b811-4d31-b70e-9021f569e9d0.png&amp;w=640</picture>
-        <name>Оправа для очков Gold &amp; Wood ALPHA 01</name>
-        <vendor>Gold &amp; Wood</vendor>
-        <description>Оправа для очков Gold &amp; Wood ALPHA 01.</description>
-      </offer>
-      <offer id="1d30d60219b24daa922f" available="true">
-        <url>https://optikim.ru/product/fred-ste-helene-f2-102-1d30d60219b24daa922ff4d66452867e</url>
-        <price>70997</price>
-        <currencyId>RUR</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://optikim.ru/api/product-image?file=39e01a06-ee17-4132-adce-884c2b9e910b.png&amp;w=640</picture>
-        <name>Солнцезащитные очки FRED STE HELENE F2 102</name>
-        <vendor>FRED</vendor>
-        <description>Солнцезащитные очки FRED STE HELENE F2 102.</description>
-      </offer>
-      <offer id="281b9720dd974e5196f7" available="true">
-        <url>https://optikim.ru/product/fred-fg40007u-30v-3-281b9720dd974e5196f7b32b76d01aeb</url>
-        <price>82497</price>
-        <currencyId>RUR</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://optikim.ru/api/product-image?file=d0b151c0-6a5f-4df3-8ee3-804fc8977106.png&amp;w=640</picture>
-        <name>Солнцезащитные очки FRED FG40007U 30V *3</name>
-        <vendor>FRED</vendor>
-        <description>Солнцезащитные очки FRED FG40007U 30V *3.</description>
-      </offer>
-      <offer id="33b1694560064a238f4d" available="true">
-        <url>https://optikim.ru/product/fred-fg40005u-30p-oro-verde-33b1694560064a238f4d7565081f651b</url>
-        <price>60997</price>
-        <currencyId>RUR</currencyId>
-        <categoryId>1</categoryId>
-        <picture>https://optikim.ru/api/product-image?file=c39bf827-1d95-4833-9cf3-13a58d02a068.png&amp;w=640</picture>
-        <name>Солнцезащитные очки FRED FG40005U 30P Oro Verde</name>
-        <vendor>FRED</vendor>
-        <description>Солнцезащитные очки FRED FG40005U 30P Oro Verde.</description>
-      </offer>
-      <offer id="fa8b95611021416e888b" available="true">
-        <url>https://optikim.ru/product/gold-wood-orsay-04-01-fa8b95611021416e888bdd6af5838d6d</url>
-        <price>84997</price>
-        <currencyId>RUR</currencyId>
-        <categoryId>2</categoryId>
-        <picture>https://optikim.ru/api/product-image?file=7bbaae4a-81e2-4bd9-ad23-59a61e74ef6f.png&amp;w=640</picture>
-        <name>Оправа для очков Gold &amp; Wood ORSAY 04.01</name>
-        <vendor>Gold &amp; Wood</vendor>
-        <description>Оправа для очков Gold &amp; Wood ORSAY 04.01.</description>
       </offer>
     </offers>
   </shop>

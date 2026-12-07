@@ -1,5 +1,6 @@
 import {runtimeConfigurationScript,metrikaCspSources} from './runtime-config.mjs';
 import http from 'node:http';
+import {createIndexNow,indexNowKey} from './indexnow.mjs';
 import path from 'node:path';
 import {readFile,stat,realpath} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -23,6 +24,7 @@ const root=fileURLToPath(new URL('../dist/',import.meta.url));
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.xml':'application/xml; charset=utf-8','.txt':'text/plain; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.mp4':'video/mp4','.ico':'image/x-icon'};
 const origin=new URL(supabaseConfig.url).origin;
 export function createApp({env=process.env,seoHandler=seo,imageHandler=productImage,statusHandler=adminStatus,backendHandler=backendProxy,orderHandler=ordersHandler,serviceBookingHandler=serviceBookingsHandler,pickupReservationHandler=createPickupReservationHandler({env}),staging=env.STAGING!=='false'}={}) {
+ const verificationKey=indexNowKey(env,staging);
  return http.createServer(async(req,res)=>{
   const metrika=metrikaCspSources(env,{staging});
   res.setHeader('X-Content-Type-Options','nosniff');
@@ -47,6 +49,10 @@ export function createApp({env=process.env,seoHandler=seo,imageHandler=productIm
    if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'});return res.end();}
    if(url.pathname==='/healthz'){res.setHeader('Cache-Control','no-store');return res.end(req.method==='HEAD'?'':'ok');}
    if(!staging&&String(req.headers.host).split(':')[0]==='www.optikim.ru'){res.writeHead(308,{Location:'https://optikim.ru'+url.pathname+url.search});return res.end();}
+   if(verificationKey&&req.url==='/'+verificationKey+'.txt'&&/^optikim\.ru(?::443)?$/i.test(req.headers.host||'')){
+    res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type',types['.txt']);res.setHeader('X-Robots-Tag','noindex');
+    return res.end(req.method==='HEAD'?'':verificationKey);
+   }
    if(['/cookie','/cookie/','/cookie/index.html','/admin/index.html'].includes(url.pathname)){res.writeHead(308,{Location:'/admin'+url.search});return res.end();}
    if(url.pathname!=='/'&&url.pathname.endsWith('/')){res.writeHead(308,{Location:url.pathname.replace(/\/+$/,'')+url.search});return res.end();}
    if(url.pathname==='/assets/config.js'){
@@ -81,6 +87,8 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
  const stopBookingMail=bookingMailer.start();
  const app=createApp();
  app.requestTimeout=30000;app.headersTimeout=15000;
- app.listen(Number(process.env.PORT||4173),process.env.HOST||'127.0.0.1');
- for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>{stopOrderMail();stopBookingMail();app.close(()=>process.exit(0));setTimeout(()=>process.exit(1),10000).unref();});
+ const indexNow=createIndexNow();
+ let stopIndexNow=()=>{};
+ app.listen(Number(process.env.PORT||4173),process.env.HOST||'127.0.0.1',()=>{stopIndexNow=indexNow.start();});
+ for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>{stopIndexNow();stopOrderMail();stopBookingMail();app.close(()=>process.exit(0));setTimeout(()=>process.exit(1),10000).unref();});
 }
