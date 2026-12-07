@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<yml_catalog date="2026-12-07T14:11:23+03:00">
+<yml_catalog date="2026-12-07T14:25:35+03:00">
   <shop>
     <name>Оптика Имидж</name>
     <company>ИП Ким Эдуард Олегович</company>
@@ -1361,6 +1361,16 @@
         <name>Оправа для очков PRADA PR 15XV 05C1O1 Blu/medium Havana</name>
         <vendor>PRADA</vendor>
         <description>Оправа для очков PRADA PR 15XV 05C1O1 Blu/medium Havana.</description>
+      </offer>
+      <offer id="4999f4b08e4a445eae51" available="true">
+        <url>https://optikim.ru/product/prada-pr-19w-07q1o1-opal-astral-4999f4b08e4a445eae5168aba75b7abd</url>
+        <price>27497</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=2e60913e-30e7-4aaa-918b-bfcef6cb8de0.png&amp;w=640</picture>
+        <name>Оправа для очков PRADA PR 19W 07Q1O1 Opal Astral</name>
+        <vendor>PRADA</vendor>
+        <description>Оправа для очков PRADA PR 19W 07Q1O1 Opal Astral.</description>
       </offer>
       <offer id="a7b3ce037d9849a39d31" available="true">
         <url>https://optikim.ru/product/renaissance-lix-cat3-18kt-titanium-a7b3ce037d9849a39d31b1ed5d07215d</url>
