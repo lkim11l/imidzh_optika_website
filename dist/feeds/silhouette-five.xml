@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<yml_catalog date="2026-12-07T14:25:35+03:00">
+<yml_catalog date="2026-12-07T20:59:21+03:00">
   <shop>
     <name>Оптика Имидж</name>
     <company>ИП Ким Эдуард Олегович</company>
@@ -5471,6 +5471,66 @@
         <name>Оправа для очков Zilli ZL 60056 C03 TITANIUM</name>
         <vendor>Zilli</vendor>
         <description>Оправа для очков Zilli ZL 60056 C03 TITANIUM.</description>
+      </offer>
+      <offer id="02658e0988474f1e947a" available="true">
+        <url>https://optikim.ru/product/prada-pr-55zv-02q1o1-matte-burnished-pale-gold-02658e0988474f1e947a7f61b70365ae</url>
+        <price>35497</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=08767d72-29ce-4442-8852-aa28900c6b01.png&amp;w=640</picture>
+        <name>Оправа для очков PRADA PR 55ZV 02Q1O1 Matte Burnished/Pale Gold</name>
+        <vendor>PRADA</vendor>
+        <description>Оправа для очков PRADA PR 55ZV 02Q1O1 Matte Burnished/Pale Gold.</description>
+      </offer>
+      <offer id="2a00bc63e3aa4cdb8964" available="true">
+        <url>https://optikim.ru/product/prada-spr-57y-1bc-5d1-2a00bc63e3aa4cdb89649194fad55e65</url>
+        <price>56897</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=92a46210-ea05-4c66-80b0-a094de676fc9.png&amp;w=640</picture>
+        <name>Солнцезащитные очки PRADA SPR 57Y 1BC-5D1</name>
+        <vendor>PRADA</vendor>
+        <description>Солнцезащитные очки PRADA SPR 57Y 1BC-5D1.</description>
+      </offer>
+      <offer id="4918672a4bf4476c814c" available="true">
+        <url>https://optikim.ru/product/prada-pr54tv-1bo1o1-4918672a4bf4476c814c87cef83d4f76</url>
+        <price>36897</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=84120d18-6ecd-47ac-9049-e39b2fe8b1dc.png&amp;w=640</picture>
+        <name>Оправа для очков PRADA PR54TV 1BO1O1</name>
+        <vendor>PRADA</vendor>
+        <description>Оправа для очков PRADA PR54TV 1BO1O1.</description>
+      </offer>
+      <offer id="a212e773c0404fbdbcc8" available="true">
+        <url>https://optikim.ru/product/prada-spr-27q-tfx-0a7-a212e773c0404fbdbcc85292e8350341</url>
+        <price>39997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>1</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=5196ce73-aa4b-4713-8586-f939fa3df67a.png&amp;w=640</picture>
+        <name>Солнцезащитные очки PRADA SPR 27Q TFX-0A7</name>
+        <vendor>PRADA</vendor>
+        <description>Солнцезащитные очки PRADA SPR 27Q TFX-0A7.</description>
+      </offer>
+      <offer id="c6aa3f93cc474265b4a3" available="true">
+        <url>https://optikim.ru/product/lunor-a6-257-01-black-c6aa3f93cc474265b4a36706afb9b3db</url>
+        <price>47497</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=bf2b8519-8606-428e-aa7e-4de217bfbce5.png&amp;w=640</picture>
+        <name>Оправа для очков Lunor A6 257 01 Black</name>
+        <vendor>Lunor</vendor>
+        <description>Оправа для очков Lunor A6 257 01 Black.</description>
+      </offer>
+      <offer id="e0dda17522f54052a4ee" available="true">
+        <url>https://optikim.ru/product/prada-pr-a01v-16k1o1-black-e0dda17522f54052a4ee24e2cedbc1a2</url>
+        <price>26997</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>2</categoryId>
+        <picture>https://optikim.ru/api/product-image?file=86ff7d18-2253-4bdc-a6f1-b2732d26da81.png&amp;w=640</picture>
+        <name>Оправа для очков PRADA PR A01V 16K1O1 Black</name>
+        <vendor>PRADA</vendor>
+        <description>Оправа для очков PRADA PR A01V 16K1O1 Black.</description>
       </offer>
     </offers>
   </shop>

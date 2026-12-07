@@ -1,8 +1,8 @@
-import {createHash} from 'node:crypto';
+import {createHash, randomUUID} from 'node:crypto';
 import {mkdir, readFile, realpath, rename, rmdir, stat, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {openIndexNowStore} from './indexnow-store.mjs';
+import {openIndexNowStore, IndexNowStoreError} from './indexnow-store.mjs';
 import {readCatalog} from './catalog.mjs';
 import {esc, pageMetadata, productPath, siteURL} from './pages.mjs';
 
@@ -102,10 +102,16 @@ async function readState(file) {
 
 function validateState(state) {
   if (state === null) return null;
-  if (state.version !== 1 || !Number.isSafeInteger(state.count) || state.count <= 0 ||
+  if (![1, 2].includes(state.version) ||
+      (state.version === 2 && !state.dispatch && !state.held?.length) ||
+      (state.dispatch && (state.version !== 2 || !/^[0-9a-f-]{36}$/.test(state.dispatch.id) ||
+        !Array.isArray(state.dispatch.slugs) || !state.dispatch.slugs.length ||
+        state.dispatch.slugs.length > 20 || !state.dispatch.slugs.every(validSlug))) ||
+      (state.held !== undefined && (!Array.isArray(state.held) || !state.held.every(validSlug))) ||
+      (state.held?.length && state.version !== 2) || !Number.isSafeInteger(state.count) || state.count <= 0 ||
       !Number.isSafeInteger(state.next) || !Number.isSafeInteger(state.failures) || state.failures < 0 ||
       !Number.isSafeInteger(state.cursor) || state.cursor < 0 ||
-      Object.keys(state.known).length < state.count ||
+      new Set([...Object.keys(state.known), ...(state.held || [])]).size < state.count ||
       !Object.entries(state.known).every(([slug, hash]) => validSlug(slug) && /^[a-f0-9]{64}$/.test(hash))) {
     throw Error('Invalid state');
   }
@@ -117,8 +123,25 @@ async function saveState(file, state) {
   await rename(file + '.tmp', file);
 }
 
-async function cycle({store, key, fetcher, load, now, notifyChanges}) {
+async function cycle({store, key, fetcher, load, now, notifyChanges, recovery, log, requireExisting}) {
   const previous = validateState(await store.read());
+  if (!previous && requireExisting) throw Error('History missing');
+  // If the final checkpoint failed after a known response, recover that
+  // checkpoint on a fresh connection. Never POST again to repair a write.
+  if (recovery.value) {
+    const receipt = recovery.value;
+    if (previous?.dispatch?.id === receipt.id) {
+      await store.save(receipt.state, 'receipt-recovery');
+      recovery.value = null;
+      return {...receipt.result, recovered:true};
+    }
+    if (previous?.lastDispatch === receipt.id) {
+      recovery.value = null;
+      return {...receipt.result, recovered:true};
+    }
+    // Another worker advanced the journal. Never overwrite its newer state.
+    recovery.value = null;
+  }
   if (previous && previous.next > now) return {status:'waiting'};
   const products = await load();
   const current = snapshot(products);
@@ -129,13 +152,27 @@ async function cycle({store, key, fetcher, load, now, notifyChanges}) {
   }
 
   // Turning on change tracking must not replay edits from before opt-in.
+  const held = new Set(previous.held || []);
   const compare = notifyChanges && previous.notifyChanges === true;
-  const changed = products.filter(({slug}) => !Object.hasOwn(previous.known, slug) ||
-    (compare && previous.known[slug] !== current.get(slug)));
-  if (current.size < previous.count * 0.9 || changed.length > 50) return {status:'review', count:changed.length};
+  const candidates = products.filter(({slug}) => !held.has(slug) &&
+    (!Object.hasOwn(previous.known, slug) || (compare && previous.known[slug] !== current.get(slug))));
+  if (current.size < previous.count * 0.9 || candidates.length > 50) return {status:'review', count:candidates.length};
+  // Previously deployed builds could leave a pre-POST checkpoint with no
+  // receipt or URL list. Treat only that ambiguous legacy window as unconfirmed.
+  const ambiguous = previous.dispatch?.slugs ||
+    (requireExisting && previous.failures > 0 && !previous.deliveryProtocol
+      ? candidates.filter(p => !(Date.parse(p.updatedAt) > previous.next)).map(p => p.slug) : []);
+  if (ambiguous.length) {
+    const pending = {...previous, version:2, held:[...new Set([...held, ...ambiguous])],
+      deliveryProtocol:2, failures:0, cursor:0, next:now};
+    delete pending.dispatch;
+    await store.save(pending, 'receipt-uncertain');
+    return {status:'confirmation-needed', count:ambiguous.length, slugs:ambiguous};
+  }
+  const changed = candidates;
   // Never forget absent URLs. A temporary withdrawal followed by restoration
   // must not turn the previous catalog into a batch of "new" items.
-  const state = {...previous, known:{...previous.known}, notifyChanges, next:now + interval, cursor:0, failures:0};
+  const state = {...previous, deliveryProtocol:2, known:{...previous.known}, notifyChanges, next:now + interval, cursor:0, failures:0};
   if (!compare) {
     for (const [slug, hash] of current) if (Object.hasOwn(state.known, slug)) state.known[slug] = hash;
   }
@@ -164,13 +201,24 @@ async function cycle({store, key, fetcher, load, now, notifyChanges}) {
     await store.save(state);
     return {status:'pages-pending', count:changed.length};
   }
-  // Persist a retry window before POST, even if the server is restarted
-  // between the remote response and the final atomic write.
-  await store.save(state);
-  const response = await fetcher(api, {method:'POST', redirect:'error', signal:AbortSignal.timeout(10000),
-    headers:{'Content-Type':'application/json; charset=utf-8'},
-    body:JSON.stringify({host, key, urlList:ready.map(urlOf)})});
+  // A durable reservation must succeed before a POST. An older release
+  // cannot interpret a version-2 reservation as an ordinary retry.
+  const id = randomUUID();
+  const slugs = ready.map(p => p.slug);
+  await store.save({...state, version:2, dispatch:{id, slugs, at:now}}, 'reserve');
+  let response;
+  try {
+    response = await fetcher(api, {method:'POST', redirect:'error', signal:AbortSignal.timeout(10000),
+      headers:{'Content-Type':'application/json; charset=utf-8'},
+      body:JSON.stringify({host, key, urlList:ready.map(urlOf)})});
+  } catch {
+    // There may have been a successful remote write. The persisted reservation
+    // isolates this batch on restart, without blocking unrelated future URLs.
+    return {status:'delivery-unknown', id, count:slugs.length, slugs};
+  }
   const code = response.status;
+  log({status:'yandex-response', id, code, count:slugs.length, slugs});
+  state.lastDispatch = id;
   if (code === 200) {
     for (const product of ready) state.known[product.slug] = current.get(product.slug);
     state.failures = 0;
@@ -184,13 +232,18 @@ async function cycle({store, key, fetcher, load, now, notifyChanges}) {
     if (code === 202) state.next = Math.max(state.next, now + 4 * interval);
     if ([400, 403, 405, 422].includes(code)) state.next = Math.max(state.next, now + 96 * interval);
   }
-  await store.save(state);
-  return {status:code === 200 ? 'submitted' : code === 202 ? 'key-pending' : 'rejected',
+  const result = {status:code === 200 ? 'submitted' : code === 202 ? 'key-pending' : 'rejected',
     code, count:ready.length, remaining:changed.length - (code === 200 ? ready.length : 0)};
+  recovery.value = {id, state, result};
+  await store.save(state, 'commit-receipt');
+  recovery.value = null;
+  return result;
 }
 
 export function createIndexNow({env = process.env, fetcher = fetch, load = () => readIndexNowCatalog(fetcher),
-  now = Date.now, log = result => console.info('[indexnow]', result)} = {}) {
+  now = Date.now, requireExisting = false,
+  log = result => console.info('[indexnow]', JSON.stringify({...result, at:new Date(now()).toISOString()}))} = {}) {
+  const recovery = {value:null};
   const key = indexNowKey(env);
   let running = false;
   async function run() {
@@ -199,10 +252,10 @@ export function createIndexNow({env = process.env, fetcher = fetch, load = () =>
     running = true;
     let phase = 'store-open';
     try {
-      const execute = store => cycle({store, key, fetcher, load, now:now(),
+      const execute = store => cycle({store, key, fetcher, load, now:now(), recovery, log, requireExisting,
         notifyChanges:env.INDEXNOW_NOTIFY_CHANGES === 'true'});
       if (remoteStore(env)) {
-        const store = await openIndexNowStore(env, fetcher);
+        const store = await openIndexNowStore(env, fetcher, {requireExisting});
         const result = await execute({
           read:async () => {
             phase = 'snapshot-read';
@@ -210,8 +263,8 @@ export function createIndexNow({env = process.env, fetcher = fetch, load = () =>
             phase = 'catalog-check';
             return data;
           },
-          save:async state => {
-            phase = 'snapshot-write';
+          save:async (state, operation = 'snapshot-write') => {
+            phase = operation;
             await store.save(state);
             phase = 'delivery';
           }
@@ -219,7 +272,7 @@ export function createIndexNow({env = process.env, fetcher = fetch, load = () =>
         // Read back the durable baseline with a fresh client before reporting success.
         if (result.status === 'baseline') {
           phase = 'baseline-verify';
-          const check = validateState(await (await openIndexNowStore(env, fetcher)).read());
+          const check = validateState(await (await openIndexNowStore(env, fetcher, {requireExisting})).read());
           if (check?.count !== result.count) throw Error('Baseline readback');
         }
         return result;
@@ -239,9 +292,12 @@ export function createIndexNow({env = process.env, fetcher = fetch, load = () =>
       const file = path.join(dir, 'indexnow.json');
       try { return await execute({read:() => readState(file), save:state => saveState(file, state)}); }
       finally { await rmdir(lock); }
-    } catch {
-      // Network exceptions may contain URLs or credentials. Never log them.
-      return remoteStore(env) ? {status:'unavailable', phase} : {status:'unavailable'};
+    } catch (error) {
+      // Never emit arbitrary strings from third-party responses or network exceptions.
+      if (!remoteStore(env)) return {status:'unavailable'};
+      const diagnostic = error instanceof IndexNowStoreError ?
+        {reason:error.code, httpStatus:error.httpStatus} : {};
+      return {status:'unavailable', phase, ...diagnostic};
     } finally { running = false; }
   }
   function start() {

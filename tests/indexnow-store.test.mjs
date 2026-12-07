@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {openIndexNowStore} from '../server/indexnow-store.mjs';
+import {IndexNowStoreError, openIndexNowStore} from '../server/indexnow-store.mjs';
 
 const env = {SUPABASE_URL:'https://storage.example.invalid/', SUPABASE_SERVICE_ROLE_KEY:'fixture-role-only'};
 const bucket = 'optikim-indexnow-v1';
@@ -23,7 +23,9 @@ function storage({exists = true} = {}) {
       return Response.json([...files.keys()].sort().reverse().slice(0, 1).map(name => ({name})));
     }
     const name = route.split('/').at(-1);
-    if (route === 'object/authenticated/' + bucket + '/' + name) return Response.json(files.get(name));
+    if (route === 'object/authenticated/' + bucket + '/' + name) {
+      return files.has(name) ? Response.json(files.get(name)) : Response.json({code:'NoSuchKey'}, {status:404});
+    }
     if (route === 'object/' + bucket + '/' + name) {
       if (files.has(name)) return Response.json({error:'Duplicate'}, {status:400});
       files.set(name, body);
@@ -88,8 +90,7 @@ test('unsafe configuration or private storage failures never trigger fallback cr
   await assert.rejects(openIndexNowStore({...env, SUPABASE_SERVICE_ROLE_KEY:''}, f.fetcher), failure);
   assert.equal(f.calls.length, 0);
   for (const result of [() => Response.json({...info, public:true}), () => Response.json({...info, id:'other'}),
-    () => Response.json({}, {status:400}), () => Response.json({}, {status:403}), () => new Response(null, {status:503}),
-    () => { throw Error(env.SUPABASE_SERVICE_ROLE_KEY); }]) {
+    () => Response.json({}, {status:400}), () => Response.json({}, {status:403})]) {
     let calls = 0;
     await assert.rejects(openIndexNowStore(env, async () => { calls++; return result(); }), failure);
     assert.equal(calls, 1);
@@ -175,4 +176,165 @@ test('production restarts read the verified baseline, idle polls write nothing a
   assert.equal((await run()).status, 'unchanged');
   assert.equal(sent.length, 1);
   assert.equal(backend.files.size, 3);
+});
+
+const diagnosed = (code, status) => error => {
+  assert.ok(error instanceof IndexNowStoreError);
+  assert.equal(error.code, 'storage-' + code);
+  assert.equal(error.httpStatus, status);
+  assert.equal(error.cause, undefined);
+  assert.doesNotMatch(String(error) + JSON.stringify(error), /fixture-role-only|https:|storage\.example|Bearer|private body/);
+  return true;
+};
+const firstName = '000000000001.json';
+const upload = url => url.startsWith(prefix + 'object/' + bucket + '/');
+const downloading = url => url.startsWith(prefix + 'object/authenticated/');
+
+test('an established production store never creates a missing bucket or treats an empty list as a baseline', async () => {
+  const absent = storage({exists:false});
+  await assert.rejects(openIndexNowStore(env, absent.fetcher, {requireExisting:true}), diagnosed('bucket', 404));
+  assert.deepEqual(absent.calls.map(c => c.route), [bucketPath]);
+  const legacy = async () => Response.json({message:'Bucket not found', statusCode:'404'}, {status:400});
+  await assert.rejects(openIndexNowStore(env, legacy, {requireExisting:true}), diagnosed('bucket', 400));
+  const f = storage();
+  const worker = await openIndexNowStore(env, f.fetcher, {requireExisting:true});
+  await assert.rejects(worker.read(), diagnosed('list', 200));
+  await assert.rejects(worker.save(record), diagnosed('revision', null));
+  f.files.set(firstName, record); // Existing deployment, no nonce in this object.
+  assert.deepEqual(await worker.read(), record);
+  await worker.save({...record, count:2});
+  assert.deepEqual(f.files.get(firstName), record);
+  assert.equal((await worker.read()).count, 2);
+  assert.equal(f.files.size, 2);
+});
+
+test('transient bucket, list and object reads recover with bounded retries, including 408, 429 and 5xx', async () => {
+  const f = storage();
+  f.files.set(firstName, record);
+  const seen = new Map();
+  const fetcher = async (url, req) => {
+    const count = seen.get(url) || 0;
+    seen.set(url, count + 1);
+    if (count === 0 && url.includes('/bucket/')) throw Error(env.SUPABASE_SERVICE_ROLE_KEY);
+    if (count === 0 && url.includes('object/list')) return new Response('', {status:408});
+    if (count === 0 && downloading(url)) return new Response('', {status:429, headers:{'Retry-After':'0'}});
+    if (count === 1 && downloading(url)) return new Response('', {status:503});
+    return f.fetcher(url, req);
+  };
+  const worker = await openIndexNowStore(env, fetcher, {requireExisting:true});
+  assert.deepEqual(await worker.read(), record);
+  assert.deepEqual([...seen.values()], [2,2,3]);
+  assert.equal(f.files.size, 1);
+});
+
+test('timeouts, retry exhaustion, rate limits and permissions emit only classified diagnostics', async () => {
+  await Promise.all([
+    ['timeout', null, 3, () => { throw new DOMException(env.SUPABASE_SERVICE_ROLE_KEY, 'TimeoutError'); }],
+    ['network', null, 3, () => { throw Error(prefix + env.SUPABASE_SERVICE_ROLE_KEY); }],
+    ['http', 503, 3, () => new Response('private body', {status:503})],
+    ['http', 429, 1, () => new Response('', {status:429, headers:{'Retry-After':'3600'}})],
+    ['http', 403, 1, () => new Response('private body', {status:403})],
+    ['json', 200, 1, () => new Response('{private body')],
+    ['bucket', 200, 1, () => Response.json({...info, public:true})]
+  ].map(async ([code, status, attempts, respond]) => {
+    let calls = 0;
+    await assert.rejects(openIndexNowStore(env, async () => { calls++; return respond(); }), diagnosed(code, status));
+    assert.equal(calls, attempts);
+  }));
+});
+
+test('lost upload acknowledgements are verified by nonce and content without a second upload', async () => {
+  for (const lost of [() => { throw new DOMException('timeout', 'TimeoutError'); },
+    () => new Response('', {status:502}), () => new Response('{broken'), () => Response.json({Key:'wrong'})]) {
+    const f = storage();
+    const worker = await openIndexNowStore(env, async (url, req) => {
+      const reply = await f.fetcher(url, req);
+      if (upload(url) && url.endsWith(firstName)) return lost();
+      return reply;
+    });
+    await worker.read();
+    await worker.save(record);
+    assert.equal(f.calls.filter(c => upload(c.url)).length, 1);
+    assert.equal(f.calls.filter(c => downloading(c.url)).length, 1);
+    const nonce = f.files.get(firstName)._indexnowWriteId;
+    assert.match(nonce, /^[a-f0-9-]{36}$/);
+    await worker.save({...record, next:123});
+    assert.notEqual(f.files.get('000000000002.json')._indexnowWriteId, nonce);
+    assert.deepEqual(await worker.read(), {...record, next:123});
+    assert.equal(record._indexnowWriteId, undefined);
+  }
+});
+
+test('one immutable retry after explicit absence uses the same nonce, even if first POST committed late', async () => {
+  for (const late of [false, true]) {
+    const f = storage();
+    const writes = [];
+    let missing = false;
+    const worker = await openIndexNowStore(env, async (url, opts) => {
+      if (upload(url)) {
+        writes.push({url, payload:opts.body, upsert:opts.headers['x-upsert']});
+        if (writes.length === 1) {
+          if (late) await f.fetcher(url, opts);
+          missing = true;
+          throw Error('lost connection');
+        }
+      }
+      if (downloading(url) && missing) {
+        missing = false;
+        return Response.json({code:'NoSuchKey'}, {status:404});
+      }
+      return f.fetcher(url, opts);
+    });
+    await worker.read();
+    await worker.save(record);
+    assert.equal(writes.length, 2);
+    assert.deepEqual(writes[0], writes[1]);
+    assert.equal(writes[0].upsert, 'false');
+    assert.equal(f.files.size, 1);
+    assert.deepEqual(await worker.read(), record);
+  }
+});
+
+test('identical data from another writer, legacy files and altered payloads are never our acknowledgement', async () => {
+  for (const mode of ['foreign', 'legacy', 'corrupted']) {
+    const f = storage();
+    const worker = await openIndexNowStore(env, async (url, opts) => {
+      if (upload(url)) {
+        const payload = JSON.parse(opts.body);
+        if (mode === 'foreign') payload._indexnowWriteId = 'someone-else';
+        if (mode === 'legacy') delete payload._indexnowWriteId;
+        if (mode === 'corrupted') payload.count++;
+        f.files.set(firstName, payload);
+        return new Response('', {status:503});
+      }
+      return f.fetcher(url, opts);
+    });
+    await worker.read();
+    await assert.rejects(worker.save(record), mode === 'corrupted' ? diagnosed('object', 200) : diagnosed('conflict', 503));
+    await assert.rejects(worker.save(record), diagnosed('revision', null));
+    assert.equal(f.files.size, 1);
+  }
+});
+
+test('failed verification and denied writes never advance, retry an unverified upload or reset the list', async () => {
+  for (const denied of [true, false]) {
+    const f = storage();
+    let uploads = 0, downloads = 0;
+    const worker = await openIndexNowStore(env, async (url, opts) => {
+      if (upload(url)) {
+        uploads++;
+        return new Response('private body', {status:denied ? 403 : 500});
+      }
+      if (downloading(url)) {
+        downloads++;
+        return new Response('private body', {status:403});
+      }
+      return f.fetcher(url, opts);
+    });
+    await worker.read();
+    await assert.rejects(worker.save(record), diagnosed('http', 403));
+    await assert.rejects(worker.save(record), diagnosed('revision', null));
+    assert.equal(uploads, 1);
+    assert.equal(downloads, denied ? 0 : 1);
+  }
 });

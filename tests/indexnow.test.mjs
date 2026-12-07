@@ -237,10 +237,10 @@ test('202, throttling and failures are not treated as 200, persisted backoff res
   f.headers = {'Retry-After':'7200'};
   assert.equal((await f.next()).status, 'rejected');
   assert.equal((await f.next(7)).status, 'waiting');
-  f.error = 'private error';
-  assert.equal((await f.next()).status, 'unavailable');
+  f.code = 503;
+  f.headers = {};
+  assert.equal((await f.next()).status, 'rejected');
   assert.equal((await f.next(3)).status, 'waiting');
-  f.error = null;
   f.code = 403;
   assert.equal((await f.next()).status, 'rejected');
   assert.equal((await f.next(95)).status, 'waiting');
@@ -264,4 +264,38 @@ test('concurrent runs, stale worker lock and public directory fail safely', asyn
   assert.equal((await f.next()).status, 'unchanged');
   f.env.INDEXNOW_STATE_DIR = path.resolve('dist');
   assert.equal((await f.next()).status, 'unavailable');
+});
+
+test('an ambiguous POST is not replayed after restart, unrelated new pages can still be delivered', async t => {
+  const f = await fixture(t);
+  await f.next();
+  f.items.push(product(3));
+  f.error = 'private error';
+  const failed = await f.next();
+  assert.equal(failed.status, 'delivery-unknown');
+  assert.deepEqual(failed.slugs, ['test-3']);
+  assert.equal((await f.next(0)).status, 'waiting');
+  f.error = null;
+  assert.equal((await f.next()).status, 'confirmation-needed');
+  assert.equal((await f.next()).status, 'unchanged');
+  f.items.push(product(4));
+  assert.equal((await f.next()).status, 'submitted');
+  assert.equal((await f.next()).status, 'unchanged');
+  assert.deepEqual(f.post.map(x => x.urlList), [[urlOf(3)], [urlOf(4)]]);
+  assert.deepEqual(JSON.parse(await readFile(f.file, 'utf8')).held, ['test-3']);
+  assert.ok(!JSON.stringify([f.logs, failed]).includes('private error'));
+  assert.ok(!JSON.stringify(f.logs).includes(f.env.INDEXNOW_KEY));
+});
+
+test('actual HTTP response is logged independently before durable completion', async t => {
+  const f = await fixture(t);
+  await f.next();
+  f.items.push(product(3));
+  await f.next();
+  const res = f.logs.filter(l => l.status === 'yandex-response');
+  assert.equal(res.length, 1);
+  assert.equal(res[0].code, 200);
+  assert.deepEqual(res[0].slugs, ['test-3']);
+  assert.equal(res[0].id, JSON.parse(await readFile(f.file, 'utf8')).lastDispatch);
+  assert.ok(!JSON.stringify(res).includes(f.env.INDEXNOW_KEY));
 });
