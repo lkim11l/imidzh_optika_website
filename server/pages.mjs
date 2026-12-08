@@ -44,6 +44,12 @@ export function renderPage(shell,path,products,editorial={}, {preview:previewMod
     const begin=html.indexOf('<div id="home" hidden>'),end=html.indexOf('</div><div id="route-view">');
     if(begin>=0&&end>begin)html=html.slice(0,begin)+html.slice(begin,end).replace(/<img\b[^>]*>/g,tag=>tag.replace(/ loading="[^"]*"| fetchpriority="[^"]*"/g,'').replace('<img','<img loading="lazy"'))+html.slice(end);
   }
+  if (product) {
+    // Product pages skip the home intro. Do this before the first paint, even
+    // when deferred scripts are still waiting for the application modules.
+    html=html.replace('<div class="site-intro"','<div class="site-intro is-skip"')
+      .replace('</main>','</main><script async src="/assets/ui/gallery-first-paint.js"></script>');
+  }
   const schemas=pageSchemas(path,meta,product,guide?.breadcrumbs);
   html=html.replace('</head>',()=>`<script type="application/ld+json" id="seo-data">${json(schemas)}</script>\n</head>`);
   return {html:html.replace(/[ \t]+$/gm,''),status:known?200:404};
