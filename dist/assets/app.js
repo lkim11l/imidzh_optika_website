@@ -26,6 +26,7 @@ import {applyContent} from './data/content.js';
 import {request as supabaseRequest} from './data/supabase.js?v=tatnet-requests1';
 import {supabaseConfig} from './data/supabase-config.js?v=tatnet-requests1';
 import { productRepository, filterProducts } from './data/product-repository.js';
+import {relatedProducts} from './data/related-products.js';
 import { shopStore } from './state/store.js';
 import { escapeHTML as esc, money, icon, productGrid, emptyState, ProductImage, modelCount } from './ui/components.js?v=no-cart1';
 import { installProductImages, setProductImageSource } from './ui/product-image.js';
@@ -92,7 +93,7 @@ function previewFilters() {
 async function renderProduct(slug, generation) {
   const product = await productRepository.getProduct(slug);if(generation !== routeGeneration) return;if(!product) {renderNotFound();return;}
   resolvedProduct = product;
-  const photo = product.images[0], related = filterProducts(products.filter(item => item.id !== product.id),{category:product.category,sort:'popular'}).slice(0,4);
+  const related = relatedProducts(product, products);
   document.title = `${product.brand} ${product.model} — Имидж Оптика`;
   view.innerHTML = productDetailHTML(product,related,mockNotice);
   pickupReservationController = mountPickupReservation(view,product,{

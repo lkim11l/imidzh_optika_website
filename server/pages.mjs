@@ -7,6 +7,7 @@ import {cartPageHTML} from '../dist/assets/ui/cart.js';
 import {checkoutPageHTML} from '../dist/assets/ui/checkout.js';
 import {catalogPageHTML} from '../dist/assets/ui/catalog-page.js';
 import {productDetailHTML} from '../dist/assets/ui/product-detail.js';
+import {relatedProducts} from '../dist/assets/data/related-products.js';
 import {productGrid} from '../dist/assets/ui/components.js';
 import {guidePages,guidePageHTML} from '../dist/assets/ui/lens-guides.js';
 import {lensesPageHTML} from '../dist/assets/ui/lenses-page.js';
@@ -18,7 +19,7 @@ export const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&am
 const json = value => JSON.stringify(value).replace(/</g,'\\u003c');
 export const cards=productGrid;
 function catalogHTML(path,products){return catalogPageHTML(products,{category:path.split('/')[2]||'',genders:[],brands:[],min:null,max:null,sort:'popular',query:''});}
-function productHTML(product,products){return productDetailHTML(product,products.filter(p=>p.category===product.category&&p.id!==product.id).slice(0,4));}
+function productHTML(product,products){return productDetailHTML(product,relatedProducts(product,products));}
 export const publicPaths = ['','privacy','terms','consent','delivery','cookies','about','lenses','catalog','catalog/optical','catalog/sunglasses','brands/silhouette',...Object.keys(guidePages).map(p=>p.slice(1))];
 export function sitemap(products) {
   const entries = [...publicPaths.map(p=>({path:'/'+p})),...products.map(p=>({path:productPath(p.slug),updated:p.updatedAt}))];
