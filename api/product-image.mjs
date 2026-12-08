@@ -1,9 +1,10 @@
 import sharp from 'sharp';
+import {encodeProductImage,maxInput} from '../server/encode-product-image.mjs';
+import {photoLibrary} from '../server/photo-library.mjs';
 import {supabaseConfig} from '../dist/assets/data/supabase-config.js';
 import {validImageFile,imageWidths} from '../dist/assets/data/product-images.js';
 
 sharp.concurrency(1);
-const maxInput = 5 * 1024 * 1024;
 const publicBase = supabaseConfig.url + '/storage/v1/object/public/optika-products/';
 const failure = (reason, status = 502, transient = false) => Object.assign(new Error(reason), {reason,status,transient});
 
@@ -39,7 +40,7 @@ function shared(map,key,work) {
 // State is local to this process. Only successfully converted WebP files enter
 // the cache. Storage assigns a new UUID to each photo, including replacements.
 export function createProductImageHandler({
-  fetcher = (...args) => fetch(...args), now = Date.now, timeout = 12_000,
+  library, fetcher = (...args) => fetch(...args), now = Date.now, timeout = 12_000,
   cacheBytes = 32 * 1024 * 1024, maxActive = 6, maxWaiting = 64,
   log = event => console.warn(JSON.stringify(event))
 } = {}) {
@@ -100,8 +101,10 @@ export function createProductImageHandler({
     }
   }
 
+  const cacheable = file => library?.canCache?.(file) !== false;
   function image(file,width) {
     const key = file + ':' + width;
+    if (cache.has(key) && !cacheable(file)) remove(key);
     const hit = cache.get(key);
     if (hit) {
       if (now() - hit.at < 6 * 3600_000) {
@@ -115,18 +118,18 @@ export function createProductImageHandler({
         const input = await shared(downloads,file,() => download(file));
         let buffer;
         try {
-          buffer = await sharp(input,{limitInputPixels:40_000_000}).rotate().resize({width,withoutEnlargement:true}).webp({quality:80}).toBuffer();
+          buffer = await encodeProductImage(input,width);
         } catch {
           log({component:'product-image',stage:'convert',reason:'invalid-image'});
           throw failure('invalid-image');
         }
-        remember(key,buffer);
+        if (cacheable(file)) remember(key,buffer);
         return {buffer};
       } catch (error) {
         if (error.status === 404) {
           for (const w of imageWidths) if (cache.has(file+':'+w)) remove(file+':'+w);
         }
-        if (error.transient && cache.has(key) && now()-cache.get(key).at < 24 * 3600_000) {
+        if (error.transient && cacheable(file) && cache.has(key) && now()-cache.get(key).at < 24 * 3600_000) {
           return {buffer:cache.get(key).buffer,stale:true};
         }
         throw error;
@@ -134,14 +137,15 @@ export function createProductImageHandler({
     });
   }
 
-  return async function handler(req,res) {
+  async function handler(req,res) {
     if (!['GET','HEAD'].includes(req.method)) {res.statusCode=405;res.setHeader('Allow','GET, HEAD');return res.end();}
     const url = new URL(req.url,'https://optikim.ru');
     const file = String(req.query?.file ?? url.searchParams.get('file') ?? '');
     const width = Number(req.query?.w ?? url.searchParams.get('w') ?? 640);
     if (!validImageFile(file) || !imageWidths.includes(width)) {res.statusCode=400;return res.end('Invalid image request');}
     try {
-      const {buffer,stale} = await image(file,width);
+      const ready = await library?.get(file,width);
+      const {buffer,stale} = ready ? {buffer:ready} : await image(file,width);
       res.statusCode=200;
       res.setHeader('Content-Type','image/webp');
       res.setHeader('Content-Length',buffer.length);
@@ -154,7 +158,15 @@ export function createProductImageHandler({
       if (res.statusCode===503) res.setHeader('Retry-After','3');
       return res.end(req.method==='HEAD'||res.statusCode===404?undefined:'Image temporarily unavailable');
     }
+  }
+
+  handler.prime = async file => {
+    if (!validImageFile(file)) throw new Error('Invalid image filename');
+    // Starting all sizes together shares the original download and any live requests.
+    const results = await Promise.allSettled(imageWidths.map(width => image(file,width)));
+    if (results.some(r => r.status === 'rejected' || r.value.stale)) throw new Error('Incomplete photo');
   };
+  return handler;
 }
 
-export default createProductImageHandler();
+export default createProductImageHandler({library:photoLibrary});

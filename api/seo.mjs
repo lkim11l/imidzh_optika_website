@@ -4,7 +4,7 @@ import {readCatalog,readEditorial} from '../server/catalog.mjs';
 import {renderPage,sitemap,productPath} from '../server/pages.mjs';
 
 let cached,expires=0,pending;
-async function catalog() {
+export async function catalog() {
   if(cached&&Date.now()<expires)return cached;
   if(!pending)pending=readCatalog().then(products=>{cached=products;expires=Date.now()+30000;return products;}).finally(()=>{pending=undefined;});
   return pending;

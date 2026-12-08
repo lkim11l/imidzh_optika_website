@@ -1,3 +1,4 @@
+import {photoLibrary} from './photo-library.mjs';
 import {supabaseConfig} from '../dist/assets/data/supabase-config.js';
 
 export const isPublicProduct = product => product && product.isMock !== true;
@@ -5,7 +6,10 @@ const configuration = () => ({
   url: process.env.SUPABASE_URL || supabaseConfig.url,
   key: process.env.SUPABASE_PUBLISHABLE_KEY || supabaseConfig.publishableKey
 });
+// SSR, the product feed and IndexNow can read overlapping snapshots.
+let started = 0, applied = 0;
 export async function readCatalog(fetcher = fetch) {
+  const revision = ++started;
   const {url, key} = configuration();
   if (!url || !key) throw new Error('Public catalog configuration missing');
   const products = [];
@@ -23,7 +27,13 @@ export async function readCatalog(fetcher = fetch) {
         products.push(product);
       }
     }
-    if (rows.length < 500) return products;
+    if (rows.length < 500) {
+      if (revision > applied) {
+        photoLibrary.sync(products);
+        applied = revision;
+      }
+      return products;
+    }
   }
 }
 export async function readEditorial(fetcher = fetch) {
