@@ -1,27 +1,15 @@
 {
-  "name": "imidzh-optika-staging",
+  "name": "optikim-gallery-comparison",
   "version": "1.0.0",
   "private": true,
-  "description": "Имидж Оптика — responsive staging website",
-  "scripts": {
-    "start:timeweb": "node server/timeweb.mjs",
-    "build:timeweb": "node scripts/configure-timeweb.mjs && npm run build",
-    "start": "node scripts/preview.mjs",
-    "build": "node scripts/prepare-pages.mjs",
-    "test:seo": "node --test tests/*.test.mjs",
-    "preview:test": "node scripts/test-preview.mjs",
-    "test:local": "node --import ./scripts/deny-live-network.mjs --test tests/*.test.mjs"
-  },
+  "type": "module",
   "engines": {
     "node": "22.x"
   },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.117.2",
-    "nodemailer": "^10.2.1",
-    "sharp": "0.35.5"
-  },
-  "devDependencies": {
-    "clean-css": "^5.3.3"
-  },
-  "type": "module"
+  "scripts": {
+    "build": "node gallery-stand/server.mjs --check",
+    "build:timeweb": "node gallery-stand/server.mjs --check",
+    "start": "node gallery-stand/server.mjs",
+    "start:timeweb": "node gallery-stand/server.mjs"
+  }
 }
