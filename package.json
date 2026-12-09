@@ -10,6 +10,7 @@
     "build": "node gallery-stand/server.mjs --check",
     "build:timeweb": "node gallery-stand/server.mjs --check",
     "start": "node gallery-stand/server.mjs",
-    "start:timeweb": "node gallery-stand/server.mjs"
+    "start:timeweb": "node gallery-stand/server.mjs",
+    "test:stand": "node --import ./scripts/deny-live-network.mjs --test gallery-stand/ci.test.mjs"
   }
 }

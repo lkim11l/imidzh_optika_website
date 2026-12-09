@@ -101,5 +101,5 @@ if (process.argv.includes('--check')) {
       return send(404,text,'Local asset unavailable');
     }
   });
-  server.listen(Number(process.env.PORT || 4173),'0.0.0.0',()=>console.log('Gallery comparison ready.'));
+  server.listen(Number(process.env.PORT || 4173),'0.0.0.0',()=>console.log('Gallery comparison ready on port '+server.address().port));
 }

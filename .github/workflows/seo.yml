@@ -1,14 +1,21 @@
-name: SEO checks
+name: Gallery stand checks
+
 on: [push, pull_request]
+
+permissions:
+  contents: read
+
 jobs:
-  seo:
+  gallery-stand:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm run test:seo
+      - name: Install the dependency-free stand offline
+        run: npm ci --offline
+      - name: Validate both gallery snapshots and all bundled assets
+        run: npm run build:timeweb
+      - name: Check HTTP isolation, both variants and their WebP images
+        run: npm run test:stand
