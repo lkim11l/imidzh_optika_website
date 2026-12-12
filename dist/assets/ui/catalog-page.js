@@ -2,7 +2,7 @@ import {productPath} from '../data/seo.js';
 import {brandCatalogURL} from '../data/brand-pages.js';
 import {catalogSEOAdditionHTML} from '../data/catalog-seo.js';
 import {escapeHTML as esc,money,icon,productGrid,emptyState,modelCount} from './components.js';
-import {filterProducts} from '../data/product-repository.js';
+import {filterProducts} from '../data/product-repository.js?v=product-page-1';
 const labels={optical:'Оправы для зрения',sunglasses:'Солнцезащитные очки',women:'Женские',men:'Мужские',unisex:'Унисекс'};
 function catalogURL(filters) {
   if(filters.basePath)return brandCatalogURL(filters);

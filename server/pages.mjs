@@ -17,6 +17,22 @@ import {pageMetadata,productPath,pageSchemas,siteURL,categoryNames} from '../dis
 export {pageMetadata,productPath,siteURL};
 export const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const json = value => JSON.stringify(value).replace(/</g,'\\u003c');
+// Keep the public fields needed by the detail page and shopping controls.
+// A missing product is explicit so an older list cannot undo a server 404.
+function productPageState(path, product) {
+  if (!path.startsWith('/product/') || product?.isMock) return '';
+  const snapshot = {path, product: null};
+  if (product) {
+    const {id, slug, brand, model, category, gender, price, oldPrice, isNew,
+      isFeatured, popularity, shortDescription, description, attributes, images} = product;
+    snapshot.product = {
+      id, slug, brand, model, category, gender, price, oldPrice, isNew,
+      isFeatured, popularity, shortDescription, description, attributes,
+      images: images.map(({src, alt}) => ({src, alt}))
+    };
+  }
+  return `<script type="application/json" id="initial-product">${json(snapshot)}</script>`;
+}
 export const cards=productGrid;
 function catalogHTML(path,products){return catalogPageHTML(products,{category:path.split('/')[2]||'',genders:[],brands:[],min:null,max:null,sort:'popular',query:''});}
 function productHTML(product,products){return productDetailHTML(product,relatedProducts(product,products));}
@@ -40,7 +56,7 @@ export function renderPage(shell,path,products,editorial={}, {preview:previewMod
   const preview=meta.image||product?.images?.[0]?.src||'/assets/eduard-business-gold-white-watch-v10.webp';
   html=html.replace('</head>',()=>`<meta property="og:image" content="${esc(new URL(preview,siteURL).href)}">\n</head>`);
   if(path!=='/') {
-    html=html.replace('<div id="home">','<div id="home" hidden>').replace('<div id="route-view" hidden></div>',()=>`<div id="route-view">${content}</div>`);
+    html=html.replace('<div id="home">','<div id="home" hidden>').replace('<div id="route-view" hidden></div>',()=>`<div id="route-view">${content}${productPageState(path, product)}</div>`);
     const begin=html.indexOf('<div id="home" hidden>'),end=html.indexOf('</div><div id="route-view">');
     if(begin>=0&&end>begin)html=html.slice(0,begin)+html.slice(begin,end).replace(/<img\b[^>]*>/g,tag=>tag.replace(/ loading="[^"]*"| fetchpriority="[^"]*"/g,'').replace('<img','<img loading="lazy"'))+html.slice(end);
   }

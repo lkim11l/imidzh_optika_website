@@ -48,7 +48,7 @@ test('isolated SSR/CSS build covers routes, hashes artifacts, uses exact minifie
  assert.equal(actualCSS.subarray(baseline.length+1).toString('utf8'),expectedTail);
  assert.deepEqual(manifest.preservedStyles.baseline,{...preservedStylesBaseline,bytes:baseline.length});
  assert.deepEqual(manifest.preservedStyles.additions.map(input=>input.path),[...additiveStyleSources]);
- for(const file of [preservedStylesBaseline.path,...additiveStyleSources,'scripts/compile-preserved-styles.mjs'])assert.ok(manifest.sourceInputs.some(input=>input.path===file),file);
+ for(const file of [preservedStylesBaseline.path,...additiveStyleSources,'scripts/compile-preserved-styles.mjs','dist/assets/data/product-repository.js'])assert.ok(manifest.sourceInputs.some(input=>input.path===file),file);
  assert.equal(await readFile(path.join(outputDir,'robots.txt'),'utf8'),'# TEST_ONLY_DO_NOT_DEPLOY\nUser-agent: *\nDisallow: /\n');
  assert.match(await readFile(path.join(outputDir,'TEST_ONLY_DO_NOT_DEPLOY.txt'),'utf8'),/DO NOT DEPLOY/);
  const persisted=JSON.parse(await readFile(path.join(outputDir,'verification-manifest.json'),'utf8'));assert.deepEqual(persisted,manifest);

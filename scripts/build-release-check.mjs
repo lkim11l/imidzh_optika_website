@@ -4,7 +4,7 @@ import {compilePreservedStyles} from './compile-preserved-styles.mjs';
 import {createHash} from 'node:crypto';
 import {readFile,writeFile,mkdir,realpath,lstat} from 'node:fs/promises';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {mockProducts} from '../dist/assets/data/products.js';
 import {renderPage,sitemap,publicPaths,productPath} from '../server/pages.mjs';
 
@@ -30,7 +30,8 @@ async function moduleInputs(entries){
   seen.add(absolute);const source=await readFile(absolute,'utf8');
   if(!/\.[cm]?js$/.test(absolute))return;
   const matches=[...source.matchAll(/\bfrom\s*['"](\.[^'"]+)['"]/g),...source.matchAll(/\bimport\s*['"](\.[^'"]+)['"]/g)];
-  for(const match of matches)await visit(path.resolve(path.dirname(absolute),match[1]));
+  // Resolve module URLs as Node does. Cache-busting queries are not part of the filename.
+  for(const match of matches)await visit(fileURLToPath(new URL(match[1],pathToFileURL(absolute))));
  }
  for(const entry of entries)await visit(sourcePath(entry));
  return [...seen].sort();

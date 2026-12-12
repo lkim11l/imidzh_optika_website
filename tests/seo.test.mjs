@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {readCatalog} from '../server/catalog.mjs';
 import {renderPage,sitemap} from '../server/pages.mjs';
 import {productSchema} from '../dist/assets/data/seo.js';
+import {reconcileProductPage} from '../dist/assets/data/product-repository.js';
 import handler from '../api/seo.mjs';
 import imageHandler from '../api/product-image.mjs';
 import sharp from 'sharp';
@@ -28,6 +29,51 @@ test('new real products have complete indexable HTML and unique canonical withou
  assert.doesNotMatch(result.html,/route-loading/);
  assert.equal((result.html.match(/id="seo-data"/g)||[]).length,1);
 });
+function productState(html) {
+  const match = html.match(/<script type="application\/json" id="initial-product">(.*?)<\/script>/s);
+  assert.ok(match, 'the product response must include its initial state');
+  return JSON.parse(match[1]);
+}
+
+test('a partial catalog keeps the server product without exposing unrelated fields', () => {
+  const product = {
+    ...real,
+    model: 'Model </script><script>invalid()</script> $&',
+    internalNote: 'private note',
+    images: [{...real.images[0], uploadMetadata: 'private image field'}]
+  };
+  const path = '/product/new-model';
+  const {html} = renderPage(shell, path, [product]);
+  assert.doesNotMatch(html, /private note|private image field|<script>invalid\(\)/);
+  const state = productState(html);
+  const older = {...real, slug: 'old-model'};
+  const list = reconcileProductPage([older], state, path);
+  assert.equal(list.length, 1);
+  assert.equal(list[0].id, product.id);
+  assert.equal(list[0].slug, product.slug);
+  assert.equal(list[0].model, product.model);
+  assert.deepEqual(list[0].images, real.images);
+  assert.equal(productSchema(list[0]).offers.price, real.price);
+});
+
+test('the current catalog wins for a matching slug and an unrelated route never inherits the product', () => {
+  const path = '/product/new-model';
+  const state = productState(renderPage(shell, path, [real]).html);
+  const fresh = {...real, price: 33000};
+  assert.deepEqual(reconcileProductPage([fresh], state, path), [fresh]);
+  assert.deepEqual(reconcileProductPage([], state, '/product/other'), []);
+  assert.doesNotMatch(renderPage(shell, '/catalog', [real]).html, /id="initial-product"/);
+});
+
+test('a server 404 holds even if the browser still has the removed product', () => {
+  const path = '/product/new-model';
+  const {html, status} = renderPage(shell, path, []);
+  assert.equal(status, 404);
+  const other = {...real, id: 'other', slug: 'other'};
+  const list = reconcileProductPage([real, other], productState(html), path);
+  assert.deepEqual(list, [other]);
+});
+
 test('removed and unknown products return real 404 with noindex',()=>{
  for(const path of ['/product/new-model','/product/unknown','/catalog/unknown']){
   const result=renderPage(shell,path,[]);assert.equal(result.status,404);assert.match(result.html,/content="noindex,follow"/);

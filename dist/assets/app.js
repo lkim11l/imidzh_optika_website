@@ -25,7 +25,7 @@ import {selectHomepageBrands} from './data/homepage-brands.js';
 import {applyContent} from './data/content.js';
 import {request as supabaseRequest} from './data/supabase.js?v=tatnet-requests1';
 import {supabaseConfig} from './data/supabase-config.js?v=tatnet-requests1';
-import { productRepository, filterProducts } from './data/product-repository.js';
+import { productRepository, filterProducts } from './data/product-repository.js?v=product-page-1';
 import {relatedProducts} from './data/related-products.js';
 import { shopStore } from './state/store.js';
 import { escapeHTML as esc, money, icon, productGrid, emptyState, ProductImage, modelCount } from './ui/components.js?v=no-cart1';
