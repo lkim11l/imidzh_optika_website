@@ -17,7 +17,7 @@ test('all 25 selected identities add copy and schema without replacing original 
  for(const product of products){
   const before=structuredClone(product),html=productDetailHTML(product,[]),schema=productSchema(product);
   assert.equal(selectedSEOProduct(product),true,product.slug);
-  assert.ok(html.includes(`<h1>${esc(product.model)}</h1>`));
+  assert.ok(html.includes(`<h1>${esc(product.brand)} ${esc(product.model)}</h1>`));
   assert.ok(html.includes(`<p class="detail-description">${esc(product.shortDescription)}<br>${esc(product.description)}</p>`));
   for(const [key,value] of Object.entries(product.attributes))assert.ok(html.includes(`<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`));
   assert.ok(html.includes('data-product-seo-addition'));assert.ok(html.includes('href="/catalog/sunglasses"'));

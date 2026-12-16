@@ -51,8 +51,8 @@ export async function buildReleaseCheck({outputDir,products,editorial={},fixture
  const source=await readFile(sourcePath('dist/index.html'),'utf8');
  const styles=await compilePreservedStyles({rootDir:sourceRoot});
  const {css,stylesheet}=styles;
- let shell=source.replace(/<link rel="stylesheet" href="\/assets\/[^"]+">/g,'');
- shell=shell.replace('</head>','<link rel="stylesheet" href="'+stylesheet+'">\n</head>');
+ let shell=source.replace(/<noscript>\s*(?:<link rel="stylesheet"[^>]*href="\/assets\/[^"]+"[^>]*>\s*)+<\/noscript>/g,'').replace(/<link rel="stylesheet"[^>]*href="\/assets\/[^"]+"[^>]*>/g,'');
+ shell=shell.replace('</head>','<link rel="stylesheet" href="'+stylesheet+'" media="print" data-async-css><noscript><link rel="stylesheet" href="'+stylesheet+'"></noscript>\n</head>');
  const moduleFiles=await moduleInputs(['scripts/build-release-check.mjs','server/pages.mjs']);
  const inputFiles=[...new Set([...moduleFiles,sourcePath('dist/index.html'),sourcePath('package.json'),sourcePath('package-lock.json'),sourcePath(styles.baseline.path),...styles.additions.map(input=>sourcePath(input.path))])].sort();
  const inputs=[];for(const file of inputFiles){const bytes=await readFile(file);inputs.push({path:path.relative(sourceRoot,file),sha256:sha256(bytes),bytes:bytes.length});}

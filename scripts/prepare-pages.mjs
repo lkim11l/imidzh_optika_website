@@ -9,8 +9,8 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 let source=await readFile(path.join(root,'dist/index.html'),'utf8');
 const {css,stylesheet}=await compilePreservedStyles({rootDir:root});
 await writeFile(path.join(root,'dist',stylesheet),css);
-source=source.replace(/<link rel="stylesheet" href="\/assets\/[^"]+">/g,'');
-source=source.replace('</head>','<link rel="stylesheet" href="'+stylesheet+'">\n</head>');
+source=source.replace(/<noscript>\s*(?:<link rel="stylesheet"[^>]*href="\/assets\/[^"]+"[^>]*>\s*)+<\/noscript>/g,'').replace(/<link rel="stylesheet"[^>]*href="\/assets\/[^"]+"[^>]*>/g,'');
+source=source.replace('</head>','<link rel="stylesheet" href="'+stylesheet+'" media="print" data-async-css><noscript><link rel="stylesheet" href="'+stylesheet+'"></noscript>\n</head>');
 await writeFile(path.join(root,'dist/index.html'),source);
 
 const [products,editorial]=await Promise.all([readCatalog(),readEditorial()]);

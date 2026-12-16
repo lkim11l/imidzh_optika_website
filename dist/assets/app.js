@@ -121,7 +121,7 @@ async function renderRoute({scroll = true, focus = false, historyTraversal = fal
       }
     }
   }
-  const generation = ++routeGeneration, path = location.pathname.replace(/\/$/,'') || '/';currentRoute = path;home.hidden = path !== '/';view.hidden = path === '/';
+  const generation = ++routeGeneration, path = location.pathname.replace(/\/$/,'') || '/';if(path === '/' && !home.children.length){location.assign(location.href);return;}currentRoute = path;home.hidden = path !== '/';view.hidden = path === '/';
   document.querySelectorAll('.header nav a').forEach(link => { const selected = new URL(link.href).pathname === path && path !== '/';if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current'); });
   if(path === '/')document.title = 'Имидж Оптика — видеть больше';
   else if(path===SILHOUETTE_PATH)view.innerHTML=silhouettePageHTML(products,filtersFromURL());
@@ -334,12 +334,15 @@ if (initialEntrance) {
 }
 try {
   [products,brands] = await Promise.all([productRepository.getProducts(),productRepository.getBrands()]);shopStore.initialize(products);if(!products.some(p=>p.isMock))mockNotice="";
-  $('#featured-products').innerHTML = productGrid(products.filter(product => product.isFeatured).slice(0,4));$('#featured-products').setAttribute('aria-busy','false');
+  const featuredEl=$('#featured-products');
+  if(featuredEl){featuredEl.innerHTML = productGrid(products.filter(product => product.isFeatured).slice(0,4));featuredEl.setAttribute('aria-busy','false');}
   homepageContent.then(content=>{
+    const brandListEl=$('#brand-list'),brandsSection=$('#brands');
+    if(!brandListEl||!brandsSection)return;
     let displayed=[];try{displayed=selectHomepageBrands(content?.data,products);}catch{}
-    $('#brand-list').innerHTML=brandCarouselHTML(displayed,name=>isSilhouette(name)?SILHOUETTE_PATH:catalogURL({brands:[name]}));
-    $('#brands').hidden=!displayed.length;
+    brandListEl.innerHTML=brandCarouselHTML(displayed,name=>isSilhouette(name)?SILHOUETTE_PATH:catalogURL({brands:[name]}));
+    brandsSection.hidden=!displayed.length;
     if($('#brands .prototype-note'))$('#brands .prototype-note').hidden=false;
   });
   if(collectionRoute())await renderRoute({scroll:!!location.hash});
-} catch(error) {console.error('Unable to load collection',error);$('#featured-products').innerHTML = '<p>Не удалось загрузить коллекцию. Попробуйте обновить страницу.</p>';$('#featured-products').setAttribute('aria-busy','false');if(location.pathname.replace(/\/$/,'')==='/about'){await renderRoute({scroll:false});}else if(collectionRoute() && !view.querySelector('.catalog-page,.product-page')){home.hidden = true;view.hidden = false;view.innerHTML = emptyState('Коллекция временно недоступна','Попробуйте обновить страницу через некоторое время.','<a class="button" href="/">На главную</a>');}}
+} catch(error) {console.error('Unable to load collection',error);const featuredEl=$('#featured-products');if(featuredEl){featuredEl.innerHTML = '<p>Не удалось загрузить коллекцию. Попробуйте обновить страницу.</p>';featuredEl.setAttribute('aria-busy','false');}if(location.pathname.replace(/\/$/,'')==='/about'){await renderRoute({scroll:false});}else if(collectionRoute() && !view.querySelector('.catalog-page,.product-page')){home.hidden = true;view.hidden = false;view.innerHTML = emptyState('Коллекция временно недоступна','Попробуйте обновить страницу через некоторое время.','<a class="button" href="/">На главную</a>');}}

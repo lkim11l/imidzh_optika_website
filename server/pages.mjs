@@ -56,9 +56,13 @@ export function renderPage(shell,path,products,editorial={}, {preview:previewMod
   const preview=meta.image||product?.images?.[0]?.src||'/assets/eduard-business-gold-white-watch-v10.webp';
   html=html.replace('</head>',()=>`<meta property="og:image" content="${esc(new URL(preview,siteURL).href)}">\n</head>`);
   if(path!=='/') {
-    html=html.replace('<div id="home">','<div id="home" hidden>').replace('<div id="route-view" hidden></div>',()=>`<div id="route-view">${content}${productPageState(path, product)}</div>`);
-    const begin=html.indexOf('<div id="home" hidden>'),end=html.indexOf('</div><div id="route-view">');
-    if(begin>=0&&end>begin)html=html.slice(0,begin)+html.slice(begin,end).replace(/<img\b[^>]*>/g,tag=>tag.replace(/ loading="[^"]*"| fetchpriority="[^"]*"/g,'').replace('<img','<img loading="lazy"'))+html.slice(end);
+    html=html.replace(/<link rel="preload" as="image"[^>]*>\s*/g,'');
+    const homeStart=html.indexOf('<div id="home">'),routeViewMarker='<div id="route-view" hidden></div>',routeViewStart=html.indexOf(routeViewMarker);
+    if(homeStart>=0&&routeViewStart>homeStart) {
+      html=html.slice(0,homeStart)+`<div id="home" hidden></div><div id="route-view">${content}${productPageState(path, product)}</div>`+html.slice(routeViewStart+routeViewMarker.length);
+    } else {
+      html=html.replace('<div id="home">','<div id="home" hidden>').replace(routeViewMarker,()=>`<div id="route-view">${content}${productPageState(path, product)}</div>`);
+    }
   }
   if (product) {
     // Product pages skip the home intro. Do this before the first paint, even

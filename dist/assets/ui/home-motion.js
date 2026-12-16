@@ -8,7 +8,7 @@
   else {
    const started=performance.now();let closed=false;
    const finish=()=>{if(closed)return;closed=true;setTimeout(()=>curtain.classList.add('is-ready'),Math.max(0,500-(performance.now()-started)));};
-   const hero=document.querySelector('.founder-portrait img');
+   const hero=matchMedia('(max-width: 650px)').matches?document.querySelector('.founder-mobile-portrait img'):document.querySelector('.founder-portrait img');
    if(!hero||hero.complete)finish();else{hero.addEventListener('load',finish,{once:true});hero.addEventListener('error',finish,{once:true});}
    setTimeout(finish,1500);setTimeout(()=>curtain.remove(),2600);
   }

@@ -24,7 +24,7 @@ test('new real products have complete indexable HTML and unique canonical withou
  const result=renderPage(shell,'/product/new-model',[real]);assert.equal(result.status,200);
  assert.match(result.html,/<meta name="robots" content="index,follow"/);
  assert.match(result.html,/<link rel="canonical" href="https:\/\/optikim.ru\/product\/new-model"/);
- assert.match(result.html,/<h1>Real model<\/h1>/);assert.match(result.html,/Описание &lt;модели&gt;/);
+ assert.match(result.html,/<h1>Chopard Real model<\/h1>/);assert.equal((result.html.match(/<h1\b/g)||[]).length,1);assert.doesNotMatch(result.html,/Экспертный/);assert.match(result.html,/Описание &lt;модели&gt;/);
  assert.match(result.html,/"@type":"Product"/);assert.match(result.html,/"@type":"BreadcrumbList"/);
  assert.doesNotMatch(result.html,/route-loading/);
  assert.equal((result.html.match(/id="seo-data"/g)||[]).length,1);
@@ -100,7 +100,7 @@ test('SSR HTTP handler redirects legacy URL, serves real 404 and handles databas
   const failure=await request('product/new-model');assert.equal(failure.statusCode,503);assert.equal(failure.headers['Cache-Control'],'no-store');
   globalThis.fetch=async()=>({ok:true,json:async()=>[{id:real.id,slug:real.slug,data:real,updated_at:real.updatedAt}]});
   const redirect=await request('product',real.slug);assert.equal(redirect.statusCode,308);assert.equal(redirect.headers.Location,'/product/new-model');
-  const product=await request('product/new-model');assert.equal(product.statusCode,200);assert.match(product.body,/<h1>Real model/);
+  const product=await request('product/new-model');assert.equal(product.statusCode,200);assert.match(product.body,/<h1>Chopard Real model/);
   const missing=await request('product/missing');assert.equal(missing.statusCode,404);assert.equal(missing.headers['X-Robots-Tag'],'noindex');
  } finally {globalThis.fetch=previous;}
 });
