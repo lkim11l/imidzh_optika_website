@@ -1,0 +1,18 @@
+/* WCAG AA (>= 4.5:1) contrast fixes for editorial, card, brand, and review elements */
+body #home #approach .card-number,
+section#approach .card-number {
+  color: #6e5a42;
+}
+
+body .brand-list a.eyewear-brand,
+body .brand-list .brand-wordmark {
+  color: #5f6260;
+}
+
+body #home .customer-review header time {
+  color: #635749;
+}
+
+body #home .customer-review a.customer-review-source {
+  color: #645038;
+}
