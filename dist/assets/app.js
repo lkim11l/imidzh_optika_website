@@ -121,7 +121,7 @@ async function renderRoute({scroll = true, focus = false, historyTraversal = fal
       }
     }
   }
-  const generation = ++routeGeneration, path = location.pathname.replace(/\/$/,'') || '/';if(path === '/' && !home.children.length){location.assign(location.href);return;}currentRoute = path;home.hidden = path !== '/';view.hidden = path === '/';
+  const generation = ++routeGeneration, path = location.pathname.replace(/\/$/,'') || '/';if(path === '/' && !home.children.length){location.reload();return;}currentRoute = path;home.hidden = path !== '/';view.hidden = path === '/';
   document.querySelectorAll('.header nav a').forEach(link => { const selected = new URL(link.href).pathname === path && path !== '/';if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current'); });
   if(path === '/')document.title = 'Имидж Оптика — видеть больше';
   else if(path===SILHOUETTE_PATH)view.innerHTML=silhouettePageHTML(products,filtersFromURL());
@@ -146,7 +146,7 @@ async function renderRoute({scroll = true, focus = false, historyTraversal = fal
   if(scroll) {if(location.hash)document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'});}
   cartVisionOffer.visit({path,hasItems:!!view.querySelector('.cart-next')});
 }
-async function navigate(url, options = {}) {if(bookingController.isBusy())return;document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());if(url !== location.pathname + location.search + location.hash)history.pushState({},'',url);await renderRoute({focus:true,...options});}
+async function navigate(url, options = {}) {if(bookingController.isBusy())return;document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());const target = new URL(url, location.origin);if((target.pathname.replace(/\/$/,'') || '/') === '/' && !home.children.length){location.assign(target.pathname + target.search + target.hash);return;}if(url !== location.pathname + location.search + location.hash)history.pushState({},'',url);await renderRoute({focus:true,...options});}
 function updateCountsAndHearts() {
   document.querySelectorAll('[data-cart-count]').forEach(count=>{count.textContent=shopStore.cartCount();count.hidden=!shopStore.cartCount();});
   const favorites = shopStore.getFavorites().length;
