@@ -19,6 +19,12 @@ function load() {
 }
 const notify = () => window.dispatchEvent(new CustomEvent('optika:statechange', {detail:{storageAvailable}}));
 export const shopStore = {
+  hasSavedSelection() {
+    return [CART_KEY,FAVORITES_KEY].some(key => {
+      const saved = read(key);
+      return Array.isArray(saved) && saved.length > 0;
+    });
+  },
   initialize(products) { knownIds = new Set(products.map(product => product.id)); load(); },
   getFavorites() { return [...favorites]; },
   isFavorite(id) { return favorites.has(id); },

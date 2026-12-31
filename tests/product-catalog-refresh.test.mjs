@@ -16,7 +16,15 @@ async function setup(t, snapshot, response, version) {
   globalThis.document = {getElementById(id) {
     return id === 'initial-product' ? {textContent:JSON.stringify({path, product:snapshot})} : null;
   }};
-  globalThis.fetch = async url => ({ok:true, json:async () => response(new URL(url))});
+  // The checked-in client uses the public URL. A Timeweb build uses a relative
+  // same-origin proxy. Both must retain the same collection and paging checks.
+  globalThis.fetch = async url => {
+    const target=new URL(url,'https://fixture.invalid');
+    assert.match(target.pathname,/^(?:\/api\/backend)?\/rest\/v1\/optika_products$/);
+    assert.equal(target.searchParams.get('limit'),'500');
+    assert.equal(target.searchParams.get('published'),'eq.true');
+    return {ok:true,json:async()=>response(target)};
+  };
   return (await import('../dist/assets/data/product-repository.js?test=' + version)).productRepository;
 }
 

@@ -11,7 +11,7 @@ const STATIC_PATHS = new Set([
   '/', '/proverka-zreniya', '/lenses', '/lenses/progressivnye-linzy',
   '/lenses/hoya-miyosmart', '/lenses/kak-vybrat-linzy', '/about',
   '/catalog', '/catalog/optical', '/catalog/sunglasses', '/cart', '/checkout',
-  '/privacy', '/terms', '/consent', '/cookies', '/favorites'
+  '/privacy', '/terms', '/consent', '/cookies', '/favorites', '/delivery', '/brands/silhouette'
 ]);
 const UTM_VALUES = Object.freeze({
   utm_source: new Set(['yandex', 'google', 'telegram', 'vk']),
@@ -24,6 +24,8 @@ const EXTERNAL_REFERRERS = new Set([
 ]);
 const TITLES = Object.freeze({
   '/': 'Имидж Оптика',
+  '/delivery': 'Доставка и самовывоз',
+  '/brands/silhouette': 'Очки и оправы Silhouette',
   '/proverka-zreniya': 'Проверка зрения и подбор очков',
   '/lenses/progressivnye-linzy': 'Прогрессивные очки и линзы',
   '/lenses/hoya-miyosmart': 'HOYA MiYOSMART'
@@ -110,6 +112,7 @@ export function createAnalytics(options = {}) {
   const records = [];
   const acceptedRequests = new Set();
   const acceptedOrders = new Set();
+  const acceptedPickups = new Set();
   const salonVisit = createSalonAdVisit(browserWindow);
   let initialized = false;
   let ym = options.ym;
@@ -214,6 +217,18 @@ export function createAnalytics(options = {}) {
     });
   }
 
+  function trackSiteContact(channel) {
+    if (!CHANNELS.has(channel) || !ensurePage()) return false;
+    const path = new URL(previousURL).pathname;
+    // Only send a section name from the public allowlist. Never send a product slug.
+    if (path === '/other' || directionForPath(path)) return false;
+    const section = path === '/' ? 'home' : path.slice(1).replaceAll('/', '_');
+    return emit({
+      type: 'goal', name: 'site_contact_click', url: previousURL,
+      params: {event: 'site_contact_click', section, channel}
+    });
+  }
+
   function trackSalonAdAction(action) {
     if (mode === 'disabled' || (action !== 'phone' && action !== 'route')) return false;
     if (!ensurePage()) return false;
@@ -242,22 +257,23 @@ export function createAnalytics(options = {}) {
     return accepted;
   }
 
-  function orderRequestSuccess(confirmation) {
+  function acceptedCommerceRequest(confirmation, name, seen) {
     if (confirmation?.accepted !== true) return false;
     const key = confirmation.requestId;
     if (typeof key !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(key)) return false;
-    if (acceptedOrders.has(key) || !ensurePage()) return false;
+    if (seen.has(key) || !ensurePage()) return false;
     const accepted = emit({
-      type: 'goal', name: 'order_request_success', url: previousURL,
-      params: {event: 'order_request_success'}
+      type: 'goal', name, url: previousURL, params: {event: name}
     });
-    if (accepted) acceptedOrders.add(key);
+    if (accepted) seen.add(key);
     return accepted;
   }
 
   return Object.freeze({
     mode, counterId: METRIKA_COUNTER_ID,
-    navigate, trackContact, trackSalonAdAction, bookingSuccess, orderRequestSuccess,
+    navigate, trackContact, trackSiteContact, trackSalonAdAction, bookingSuccess,
+    orderRequestSuccess: confirmation => acceptedCommerceRequest(confirmation, 'order_request_success', acceptedOrders),
+    pickupRequestSuccess: confirmation => acceptedCommerceRequest(confirmation, 'pickup_request_success', acceptedPickups),
     getEvents: () => clone(records)
   });
 }

@@ -57,7 +57,7 @@ export function pickupReservationHTML(product) {
 }
 
 export function mountPickupReservation(root, product, {
-  enabled, openDialog, send = fetch, newRequestId = () => crypto.randomUUID()
+  enabled, openDialog, onAccepted = () => {}, send = fetch, newRequestId = () => crypto.randomUUID()
 }) {
   const block = root.querySelector('[data-pickup-reservation]');
   if (!block || !enabled) return null;
@@ -153,6 +153,9 @@ export function mountPickupReservation(root, product, {
         success.querySelector('[data-pickup-number]').textContent = '№ '+result.id.slice(0,8).toUpperCase();
         success.hidden = false;
         afterSubmit = successHeading;
+        // Measurement cannot turn an accepted request into an error or trigger a retry.
+        try { Promise.resolve(onAccepted({accepted:true, requestId:result.id})).catch(() => {}); }
+        catch {}
       } else {
         status.textContent = typeof result?.error === 'string' && result.error ? result.error :
           'Не удалось проверить, получен ли запрос. Повторите отправку.';

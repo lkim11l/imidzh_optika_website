@@ -50,7 +50,9 @@ export function createApp({env=process.env,feedHandler=createYandexFeed(),seoHan
    if(url.pathname.startsWith('/api/backend/'))return await backendHandler(req,res);
    if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'});return res.end();}
    if(url.pathname==='/healthz'){res.setHeader('Cache-Control','no-store');return res.end(req.method==='HEAD'?'':'ok');}
-   if(!staging&&String(req.headers.host).split(':')[0]==='www.optikim.ru'){res.writeHead(308,{Location:'https://optikim.ru'+url.pathname+url.search});return res.end();}
+   const publicPath=url.pathname==='/index.html'?'/':url.pathname;
+   if(!staging&&String(req.headers.host).split(':')[0]==='www.optikim.ru'){res.writeHead(308,{Location:'https://optikim.ru'+publicPath+url.search});return res.end();}
+   if(publicPath!==url.pathname){res.writeHead(308,{Location:publicPath+url.search});return res.end();}
    if(url.pathname===yandexFeedPath&&!staging&&env.STAGING==='false'&&env.APP_ORIGIN==='https://optikim.ru'&&env.YANDEX_FEED_ENABLED!=='false'){
     return await feedHandler(req,res);
    }

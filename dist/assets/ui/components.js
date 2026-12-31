@@ -1,3 +1,4 @@
+import {editionShadeHTML} from '../data/catalog-seo.js';
 import { shopStore } from '../state/store.js';
 import {optimizedImageURL,productImageSrcset} from '../data/product-images.js';
 export const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -27,7 +28,7 @@ export function productCard(product) {
   const favorite = shopStore.isFavorite(product.id);
   const photo = product.images[0];
   return `<article class="product-card" data-product-id="${escapeHTML(product.id)}">
-    <a class="product-card-link" href="/product/${encodeURIComponent(product.slug)}"><span class="product-image">${ProductImage(photo)}</span><div class="product-info"><span class="product-brand">${escapeHTML(product.brand)}</span><h3>${escapeHTML(product.model)}</h3><p class="product-price">${money(product.price)}${product.oldPrice ? `<s>${money(product.oldPrice)}</s>` : ''}</p></div></a>
+    <a class="product-card-link" href="/product/${encodeURIComponent(product.slug)}"><span class="product-image">${ProductImage(photo)}</span><div class="product-info"><span class="product-brand">${escapeHTML(product.brand)}</span><h3>${escapeHTML(product.model)}</h3>${editionShadeHTML(product)}<p class="product-price">${money(product.price)}${product.oldPrice ? `<s>${money(product.oldPrice)}</s>` : ''}</p></div></a>
     <button class="favorite-button icon-button${favorite ? ' is-favorite' : ''}" data-favorite="${escapeHTML(product.id)}" aria-label="${favorite ? 'Убрать из избранного' : 'В избранное'}: ${escapeHTML(product.brand)} ${escapeHTML(product.model)}" aria-pressed="${favorite}">${icon('heart')}</button>
     ${product.isMock?'':`<button class="product-card-order" type="button" data-add-cart="${escapeHTML(product.id)}" aria-label="Добавить в корзину: ${escapeHTML(product.brand+' '+product.model)}">В корзину</button>`}
   </article>`;

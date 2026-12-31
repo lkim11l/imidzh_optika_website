@@ -3,6 +3,12 @@ import {readFile} from 'node:fs/promises';
 import {readCatalog,readEditorial} from '../server/catalog.mjs';
 import {renderPage,sitemap,productPath} from '../server/pages.mjs';
 
+// These fixed public pages use no catalogue fields. A catalogue outage must
+// not take the salon address, appointment terms or telephone offline.
+const independentPages=new Set([
+  'proverka-zreniya','lenses','lenses/hoya-miyosmart','lenses/progressivnye-linzy',
+  'lenses/kak-vybrat-linzy','delivery','privacy','terms','consent','cookies'
+]);
 let cached,expires=0,pending;
 export async function catalog() {
   if(cached&&Date.now()<expires)return cached;
@@ -14,7 +20,7 @@ export default async function handler(req,res) {
   const url=new URL(req.url,'https://optikim.ru');
   const page=String(req.query?.page ?? url.searchParams.get('page') ?? '').replace(/^\/+|\/+$/g,'');
   try {
-    const products=await catalog();
+    const products=independentPages.has(page)?[]:await catalog();
     if(page==='product') {
       const slug=String(req.query?.slug ?? url.searchParams.get('slug') ?? '');
       const product=products.find(p=>p.slug===slug);
@@ -30,7 +36,7 @@ export default async function handler(req,res) {
       return readFile(new URL('../dist/index.html',import.meta.url),'utf8');
     });
     const editorial=(page==='about'||page==='')?await readEditorial():{};
-    const result=renderPage(shell,'/'+page,products,editorial,{brandFilters:parseBrandFilters(url)});
+    const result=renderPage(shell,'/'+page,products,editorial,{brandFilters:parseBrandFilters(url),catalogURL:url});
     res.statusCode=result.status;
     if(result.status===404){res.setHeader('X-Robots-Tag','noindex');res.setHeader('Vercel-CDN-Cache-Control','no-store');}
     return res.end(req.method==='HEAD'?'':result.html);

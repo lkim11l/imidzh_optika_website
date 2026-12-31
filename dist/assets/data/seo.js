@@ -4,11 +4,64 @@ import {verifiedAvailability} from './verified-availability.js';
 export const siteURL = 'https://optikim.ru';
 export const categoryNames = {optical:'Оправы для зрения',sunglasses:'Солнцезащитные очки'};
 export const productPath = slug => '/product/' + encodeURIComponent(slug);
+const defaultPreview = '/assets/eduard-business-gold-white-watch-v10.webp';
+const compact = text => text.replace(/\s+/g, ' ').trim();
+function sentence(text) {
+  const clean = compact(text).replace(/[,;:]+$/, '');
+  return /[.!?…][»"”)]*$/.test(clean) ? clean : clean + '.';
+}
+
+function productMetaDescription(product, name) {
+  const limit = 300;
+  const suffix = ' Подбор и примерка в салоне Оптика Имидж в Москве.';
+  const modelName = compact(name);
+  const prefix = modelName + ': ';
+  if (prefix.length >= limit) return categoryNames[product.category] + '.' + suffix;
+  const fields = [product.shortDescription, product.description]
+    .filter(text => typeof text === 'string')
+    .map(text => {
+      // Keep placeholders, repeated headings and Markdown out of plain-text previews only.
+      const lines = text.replace(/^Размер линзы:?\s+0;?$/gim, '').replace(/\*\*/g, '')
+        .split(/[\r\n]+/).map(compact).filter(Boolean);
+      if (lines.length > 1 && lines[0] === modelName) lines.shift();
+      return lines.join('\n');
+    }).filter(Boolean);
+  if (!fields.length) {
+    fields.push(categoryNames[product.category] + '.');
+    for (const label of ['Цвет', 'Форма', 'Материал оправы']) {
+      const value = product.attributes?.[label];
+      if (typeof value !== 'string' || !compact(value) || /^[-—–]+$/.test(value.trim())) continue;
+      fields.push(sentence(`${label} — ${value}`));
+    }
+  }
+  const copy = prefix + compact(fields.join(' '));
+  if (copy.length + suffix.length <= limit) return copy + suffix;
+  if (copy.length < limit) return sentence(copy);
+  if (copy.length === limit) return copy;
+
+  // Use the whole short description if the combined source is too long.
+  const body = fields[0];
+  const brief = sentence(prefix + body);
+  if (brief.length <= limit) return brief.length + suffix.length <= limit ? brief + suffix : brief;
+
+  // Prefer a complete sentence or specification row to a fragment of the next one.
+  const room = limit - prefix.length - 1;
+  let end = 0;
+  for (const match of body.matchAll(/[.!?…][»"”)]*(?= [А-ЯЁA-Z0-9«“"])|;(?= )|\n/g)) {
+    const boundary = match.index + match[0].length;
+    if (boundary > room) break;
+    end = boundary;
+  }
+  if (end) return prefix + sentence(body.slice(0, end));
+  const space = copy.lastIndexOf(' ', limit - 1);
+  return space > prefix.length ? copy.slice(0, space) + '…' : modelName;
+}
+
 export function pageMetadata(path, product, products = []) {
   if (product) {
     const name = `${product.brand} ${product.model}`;
     return {title:`${name} — ${categoryNames[product.category].toLowerCase()} | Оптика Имидж`,
-      description:`${name}: ${[product.shortDescription, product.description].filter(Boolean).join(' ')} Подбор и примерка в салоне Оптика Имидж в Москве.`.replace(/\s+/g,' ').slice(0,300),
+      description:productMetaDescription(product,name),image:product.images?.[0]?.src || defaultPreview,
       path:productPath(product.slug),index:product.isMock !== true};
   }
   const pages = {
@@ -31,8 +84,8 @@ export function pageMetadata(path, product, products = []) {
     const featured = photographed.find(item => /^5599[_ ]HY 8540\b/i.test(item.model)) || photographed[0];
     return {title:page[0],description:page[1],path,index:true,image:featured?.images[0].src || '/assets/eyewear-brands/silhouette.svg'};
   }
-  if(['/favorites','/cart','/checkout','/product'].includes(path))return {title:({'/favorites':'Избранное','/cart':'Корзина','/checkout':'Оформить заказ','/product':'Модель очков'})[path]+' — Оптика Имидж',description:'Оптика Имидж — подбор очков в салоне.',path,index:false};
-  return {title:page?.[0] || 'Страница не найдена — Оптика Имидж',description:page?.[1] || 'Посмотрите каталог оправ и солнцезащитных очков.',path,index:!!page};
+  if(['/favorites','/cart','/checkout','/product'].includes(path))return {title:({'/favorites':'Избранное','/cart':'Корзина','/checkout':'Оформить заказ','/product':'Модель очков'})[path]+' — Оптика Имидж',description:'Оптика Имидж — подбор очков в салоне.',path,index:false,image:defaultPreview};
+  return {title:page?.[0] || 'Страница не найдена — Оптика Имидж',description:page?.[1] || 'Посмотрите каталог оправ и солнцезащитных очков.',path,index:!!page,image:defaultPreview};
 }
 export function silhouetteDescriptionFallback(product) {
   if (!isSilhouette(product.brand) || product.isMock || [product.shortDescription,product.description].some(text => text?.trim())) return '';

@@ -49,3 +49,30 @@ body .product-grid .product-card-link{height:auto;flex:1 0 auto;min-width:0}
 body .product-grid .product-card .product-info{overflow-wrap:anywhere}
 body .product-grid .product-card .product-price{flex-wrap:wrap;column-gap:8px}
 body .product-grid .product-card-order{position:static;align-self:flex-start;flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;max-width:100%;min-height:44px;margin:14px 0 0;padding:10px 16px;line-height:1.4}
+
+/* Contact options reuse the existing dialog, colors and actions. */
+#salon-enquiry{box-sizing:border-box;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:36px 28px 26px;border:1px solid #d8ccbd;border-radius:20px;background:#f6f0e7;color:#3b2b24}
+#salon-enquiry::backdrop{background:rgba(30,22,17,.48)}
+#salon-enquiry .close{position:absolute;right:8px;top:8px;width:44px;height:44px;font-size:26px}
+#salon-enquiry h2{margin:0 21px 16px 0;font-size:clamp(24px,4.2vw,32px);line-height:1.1}
+#salon-enquiry p{margin:16px 0 0;line-height:1.48}
+#salon-enquiry a,.service-arrival a{text-decoration:underline;text-underline-offset:3px}
+#salon-enquiry .enquiry-tel{display:inline-block;padding:9px 0;font-size:18px;font-weight:600}
+#salon-enquiry .button{max-width:100%;padding-inline:16px;white-space:normal;line-height:1.25}
+#salon-enquiry [hidden]{display:none}
+.service-page .service-arrival{margin:14px 0 0;font-size:15px;line-height:1.5}
+.service-arrival a{display:inline-block;padding:4px 0}
+
+/* Short additions for the three lens shades and links to verified frame measurements. */
+.edition-shade {display:block;font-size:.93rem;line-height:1.4;margin:.45rem 0;overflow-wrap:anywhere}
+.product-info .edition-shade {grid-column:1/-1;grid-row:3}
+.product-detail-info .model-editions {margin-top:1.5rem;line-height:1.5}
+.model-editions p {font-size:.94rem;margin:.4rem 0}
+.model-editions ul {list-style:none;padding:0;margin:0}
+.model-editions a,.catalog-connection a,.about-invitation p a {text-decoration:underline;text-underline-offset:.18em}
+.model-editions a {display:inline-block;padding:.55rem 0}
+.catalog-connection {margin:1rem 0;line-height:1.5}
+
+@media (max-width:600px) {
+  #booking-dialog.booking-specific #booking-title {font-size:clamp(24px,6.8vw,30px);line-height:1.12;overflow-wrap:anywhere;margin-bottom:.6rem}
+}

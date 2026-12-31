@@ -22,3 +22,48 @@ export function catalogSEOAdditionHTML(category){
  if(category==='sunglasses')return '<aside class="guide-cta" data-catalog-seo-addition="sunglasses"><h2>Солнцезащитные очки в Москве — выберите свою модель</h2><p>Сравните бренды, форму и характеристики моделей в каталоге. При выборе солнцезащитных очков по форме лица полезно оценить посадку и пропорции оправы на примерке в салоне «Имидж Оптика».</p><p>Перед покупкой уточните наличие, актуальную цену и условия получения. Посмотреть другие модели можно в <a href="/catalog/optical">каталоге оправ для зрения</a>; узнать о видах линз — в <a href="/lenses/kak-vybrat-linzy">руководстве по выбору линз</a>.</p></aside>';
  return '';
 }
+
+// The lens colour was verified against each exact public model and its labelled
+// specification. Ignore sales prose, another edition or a later conflicting edit.
+const editionShades=new Map([
+ ['2a53d3df-632c-4cb7-9785-e3413d39c55d','дымчато-сиреневый градиент'],
+ ['44538f58-8015-4468-9b37-40c9faa53531','розово-сиреневый градиент'],
+ ['f9e29b21-b135-4ea7-8d75-e68970e5029f','небесно-голубой градиент']
+]);
+export function editionShadeHTML(product){
+ const shade=editionShades.get(product.id);
+ if(!shade||product.isMock||product.category!=='sunglasses'||product.brand!=='Renaissance'||product.model!=='RENAISSANCE LXI (61)')return '';
+ const fields=String(product.description||'').split(/\r?\n/).map(line=>line.trim()).filter(line=>/^- (Цвет линз|Линзы):/i.test(line));
+ if(fields.length!==1||!['- Цвет линз: '+shade,'- Линзы: фотохромные, '+shade].includes(fields[0]))return '';
+ return `<span class="edition-shade">Линзы — ${escapeHTML(shade)}</span>`;
+}
+
+function measuredEdition(p){
+ if(!p?.id||!p.slug||p.isMock||p.category!=='optical'||p.brand!=='Silhouette')return null;
+ const key=/^5515_((?:CL 9040|CQ 6560|FK 7010|CR 7538) ([1-9]\d)\/([1-9]\d)) Sil_TMA_MUST_17$/.exec(p.model);
+ if(!key)return null;
+ const text=String(p.shortDescription||'').trim().replace(/\s+/g,' ');
+ if(text!==`Размер заушника 150 Размер линзы ${key[2]} Ширина переносицы ${key[3]}`)return null;
+ return key[1];
+}
+export function modelEditionsHTML(product, catalogue=[]){
+ const current=measuredEdition(product);
+ if(!current)return '';
+ const editions=new Map();
+ for(const p of catalogue){
+  const key=measuredEdition(p);
+  if(!key)continue;
+  if(editions.has(key))return '';
+  editions.set(key,p);
+ }
+ if(editions.get(current)?.id!==product.id || editions.get(current)?.slug!==product.slug)return '';
+ const links=[];
+ for(const [key,other] of [...editions.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0)){
+  if(other.id===product.id || other.slug===product.slug)continue;
+  const color=other.attributes?.['Цвет'];
+  const note=['Черный','Серебро','Золото'].includes(color)?' · '+color:'';
+  links.push(`<li><a href="/product/${encodeURIComponent(other.slug)}">${escapeHTML(key+note)}</a></li>`);
+ }
+ if(!links.length)return '';
+ return `<nav class="model-editions" aria-label="Другие варианты Silhouette 5515"><strong>Другие варианты Silhouette 5515</strong><p>После кода указаны ширина линзы и ширина переносицы в миллиметрах.</p><ul>${links.join('')}</ul></nav>`;
+}
